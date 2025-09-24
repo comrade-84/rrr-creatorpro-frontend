@@ -4,6 +4,8 @@ import LoginView from '@/views/Authentication/LoginView.vue'
 import SignupView from '@/views/Authentication/SignupView.vue'
 import ResetPasswordView from '@/views/Authentication/ResetPasswordView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import ResetSuccessView from '@/views/Authentication/ResetSuccessView.vue'
+import DashboardView from '@/views/CreatorDashboard/DashboardView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,12 +15,12 @@ const router = createRouter({
       name: 'LandingPage',
       component: LandingPageView,
     },
-     {
+    {
       path: '/sign-up',
       name: 'SignupPage',
       component: SignupView,
     },
-     {
+    {
       path: '/log-in',
       name: 'Login',
       component: LoginView,
@@ -31,7 +33,43 @@ const router = createRouter({
     {
       path: '/reset-password',
       name: 'ResetPasssword',
-      component: ResetPasswordView ,
+      component: ResetPasswordView,
+    },
+    {
+      path: '/reset-success',
+      name: 'ResetSuccess',
+      component: ResetSuccessView
+    },
+    {
+      path: '/creator-dashboard',
+      component: DashboardView,
+      children: [
+        {
+          path: '',
+          name: 'dashboard',
+          component: () => import('@/views/CreatorDashboard/DashboardHomeView.vue')
+        },
+        {
+          path: 'wallet',
+          name: 'wallet',
+          component: () => import('@/views/CreatorDashboard/WalletView.vue')
+        },
+        {
+          path: 'campaigns',
+          name: 'campaigns',
+          component: () => import('@/views/CreatorDashboard/CampaignsView.vue')
+        },
+        {
+          path: 'reports',
+          name: 'reports',
+          component: () => import('@/views/CreatorDashboard/ReportsView.vue')
+        },
+        {
+          path: 'settings',
+          name: 'settings',
+          component: () => import('@/views/CreatorDashboard/SettingsView.vue')
+        }
+      ]
     }
   ],
 })
