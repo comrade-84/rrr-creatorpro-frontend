@@ -1,7 +1,8 @@
-import ForgotPassword from '@/views/ForgotPassword.vue'
-import LandingPage from '@/views/LandingPage.vue'
-import Login from '@/views/Login.vue'
-import Signup from '@/views/Signup.vue'
+import ForgotPasswordView from '@/views/Authentication/ForgotPasswordView.vue'
+import LandingPageView from '@/views/Authentication/LandingPageView.vue'
+import LoginView from '@/views/Authentication/LoginView.vue'
+import SignupView from '@/views/Authentication/SignupView.vue'
+import ResetPasswordView from '@/views/Authentication/ResetPasswordView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -10,22 +11,27 @@ const router = createRouter({
     {
       path: '/',
       name: 'LandingPage',
-      component: LandingPage,
+      component: LandingPageView,
     },
      {
       path: '/sign-up',
       name: 'SignupPage',
-      component: Signup,
+      component: SignupView,
     },
      {
       path: '/log-in',
       name: 'Login',
-      component: Login,
+      component: LoginView,
     },
     {
       path: '/forgot-password',
       name: 'ForgotPassword',
-      component: ForgotPassword,
+      component: ForgotPasswordView,
+    },
+    {
+      path: '/reset-password',
+      name: 'ResetPasssword',
+      component: ResetPasswordView ,
     }
   ],
 })
