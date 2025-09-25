@@ -1,3 +1,8 @@
+
+
+import AvailableTasks from "@/views/AvailableTasks.vue"
+import Dashboard from "@/views/Dashboard.vue"
+import Earnings from "@/views/Earnings.vue"
 import ForgotPasswordView from '@/views/Authentication/ForgotPasswordView.vue'
 import LandingPageView from '@/views/Authentication/LandingPageView.vue'
 import LoginView from '@/views/Authentication/LoginView.vue'
@@ -10,6 +15,41 @@ import DashboardView from '@/views/CreatorDashboard/DashboardView.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    // {
+    //   path: '/',
+    //   name: 'LandingPage',
+    //   component: LandingPage,
+    // },
+    //  {
+    //   path: '/sign-up',
+    //   name: 'SignupPage',
+    //   component: Signup,
+    // },
+    //  {
+    //   path: '/log-in',
+    //   name: 'Login',
+    //   component: Login,
+    // },
+    // {
+    //   path: '/forgot-password',
+    //   name: 'ForgotPassword',
+    //   component: ForgotPassword,
+    // },
+    {
+      path: "/AvailableTasks",
+      name: "AvailableTasks",
+      component: AvailableTasks,
+    },
+    {
+      path: "/Dashboard",
+      name: "Dashboard",
+      component: Dashboard
+    },
+    {
+      path: "/Earnings",
+      name: "Earnings",
+      component:Earnings
+    },
     {
       path: '/',
       name: 'LandingPage',
@@ -75,7 +115,9 @@ const router = createRouter({
           component: () => import('@/views/CreatorDashboard/SettingsView.vue')
         }
       ]
+
     }
+
   ],
 })
 
