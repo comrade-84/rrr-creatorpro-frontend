@@ -60,6 +60,11 @@ const router = createRouter({
           component: () => import('@/views/CreatorDashboard/CampaignsView.vue')
         },
         {
+          path: 'campaigns/create',
+          name: 'createCampaign',
+          component: () => import('@/views/CreatorDashboard/CreateCampaignView.vue')
+        },
+        {
           path: 'reports',
           name: 'reports',
           component: () => import('@/views/CreatorDashboard/ReportsView.vue')
