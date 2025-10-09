@@ -139,10 +139,39 @@
 
             <button
               type="submit"
-              class="w-full h-11 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
+              :disabled="isLoading"
+              class="w-full h-11 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Reset Password
+              <span v-if="isLoading" class="flex items-center justify-center">
+                <svg
+                  class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                Resetting...
+              </span>
+              <span v-else>Reset Password</span>
             </button>
+
+            <!-- Error Message -->
+            <div v-if="error" class="mt-4 text-sm text-red-600 text-center">
+              {{ error }}
+            </div>
           </form>
 
           <div class="mt-6 p-4 bg-yellow-50 rounded-lg space-y-1">
@@ -169,14 +198,44 @@
 </template>
 
 <script>
+import auth from '@/services/apiendpoints'
+
 export default {
   name: 'ResetPasswordPage',
+  props: {
+    token: {
+      type: String,
+      required: true,
+    },
+    email: {
+      type: String,
+      required: true,
+    },
+  },
   data() {
     return {
       password: '',
       confirmPassword: '',
       showPassword: false,
       showConfirmPassword: false,
+      isLoading: false,
+      error: '',
+    }
+  },
+  created() {
+    // Check if we have the required parameters
+    if (!this.$route.query.token || !this.$route.query.email) {
+      this.$router.push('/forgot-password')
+      return
+    }
+
+    // Decode the email from the URL if needed
+    const decodedEmail = decodeURIComponent(this.$route.query.email)
+
+    // Verify token and email match props
+    if (this.token !== this.$route.query.token || this.email !== decodedEmail) {
+      this.error = 'Invalid reset password link.'
+      return
     }
   },
   methods: {
@@ -205,16 +264,30 @@ export default {
 
       return null
     },
-    handleSubmit() {
-      const error = this.validatePassword()
-      if (error) {
-        alert(error)
+    async handleSubmit() {
+      this.error = ''
+      const validationError = this.validatePassword()
+      if (validationError) {
+        this.error = validationError
         return
       }
 
-      // Simulate password reset success
-      alert('Password reset successful!')
-      this.$router.push('/log-in')
+      this.isLoading = true
+      try {
+        await auth.resetPassword({
+          email: this.email,
+          token: this.token,
+          password: this.password,
+          password_confirmation: this.confirmPassword,
+        })
+
+        // Navigate to success page
+        this.$router.push('/reset-success')
+      } catch (err) {
+        this.error = err.response?.data?.message || 'Failed to reset password. Please try again.'
+      } finally {
+        this.isLoading = false
+      }
     },
   },
 }

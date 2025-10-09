@@ -1,13 +1,13 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-4 md:space-y-6">
     <!-- Header -->
-    <div class="flex justify-between items-center">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Reports & Analytics</h1>
+        <h1 class="text-xl md:text-2xl font-bold text-gray-800">Reports & Analytics</h1>
         <p class="text-gray-500 mt-1">Track your campaign performance and ROI</p>
       </div>
       <button
-        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center space-x-2"
+        class="w-full sm:w-auto px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center justify-center space-x-2"
       >
         <span class="material-icons text-sm">download</span>
         <span>Export Report</span>
@@ -15,9 +15,9 @@
     </div>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
       <!-- Total Campaigns -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
+      <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
         <div class="flex justify-between items-start mb-4">
           <h3 class="text-gray-500">Total Campaigns</h3>
           <span class="material-icons text-purple-600">trending_up</span>
@@ -66,27 +66,27 @@
     </div>
 
     <!-- Chart Section -->
-    <div class="bg-white rounded-xl border border-gray-200 p-6">
-      <h3 class="text-lg font-medium text-gray-800 mb-6">Campaign Performance Over Time</h3>
-      <div class="h-[400px]">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
+      <h3 class="text-base md:text-lg font-medium text-gray-800 mb-4 md:mb-6">Campaign Performance Over Time</h3>
+      <div class="h-[300px] md:h-[400px] overflow-x-auto">
         <canvas ref="performanceChart"></canvas>
       </div>
     </div>
 
     <!-- Analytics Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
       <!-- Engagement Type Breakdown -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
-        <h3 class="text-lg font-medium text-gray-800 mb-6">Engagement Type Breakdown</h3>
-        <div class="h-[300px] flex items-center justify-center">
+      <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
+        <h3 class="text-base md:text-lg font-medium text-gray-800 mb-4 md:mb-6">Engagement Type Breakdown</h3>
+        <div class="h-[250px] md:h-[300px] flex items-center justify-center overflow-x-auto">
           <canvas ref="engagementChart"></canvas>
         </div>
       </div>
 
       <!-- Platform Performance -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
-        <h3 class="text-lg font-medium text-gray-800 mb-6">Platform Performance</h3>
-        <div class="h-[300px]">
+      <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
+        <h3 class="text-base md:text-lg font-medium text-gray-800 mb-4 md:mb-6">Platform Performance</h3>
+        <div class="h-[250px] md:h-[300px] overflow-x-auto">
           <canvas ref="platformChart"></canvas>
         </div>
       </div>

@@ -135,19 +135,19 @@ import {
 } from "lucide-vue-next"
 
 // UI components
-import Card from "../components/ui/Card.vue"
-import CardHeader from "../components/ui/CardHeader.vue"
-import CardContent from "../components/ui/CardContent.vue"
-import CardTitle from "../components/ui/CardTitle.vue"
-import Button from "../components/ui/Button.vue"
-import Badge from "../components/ui/Badge.vue"
+import Card from "../../components/ui/Card.vue"
+import CardHeader from "../../components/ui/CardHeader.vue"
+import CardContent from "../../components/ui/CardContent.vue"
+import CardTitle from "../../components/ui/CardTitle.vue"
+import Button from "../../components/ui/Button.vue"
+import Badge from "../../components/ui/Badge.vue"
 
 // Custom Select components
-import Select from "../components/ui/Select.vue"
-import SelectTrigger from "../components/ui/SelectTrigger.vue"
-import SelectContent from "../components/ui/SelectContent.vue"
-import SelectItem from "../components/ui/SelectItem.vue"
-import SelectValue from "../components/ui/SelectValue.vue"
+import Select from "../../components/ui/Select.vue"
+import SelectTrigger from "../../components/ui/SelectTrigger.vue"
+import SelectContent from "../../components/ui/SelectContent.vue"
+import SelectItem from "../../components/ui/SelectItem.vue"
+import SelectValue from "../../components/ui/SelectValue.vue"
 
 const availableTasks = [
   {

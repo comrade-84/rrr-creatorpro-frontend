@@ -1,16 +1,16 @@
 <template>
-  <div class="p-6 max-w-4xl mx-auto">
+  <div class="p-4 md:p-6 max-w-4xl mx-auto">
     <!-- Header -->
-    <div class="flex items-center space-x-2 mb-8">
+    <div class="flex items-center space-x-2 mb-6 md:mb-8">
       <button @click="$router.back()" class="text-gray-500 hover:text-gray-700">
         <span class="material-icons">arrow_back</span>
       </button>
-      <h1 class="text-2xl font-bold text-gray-800">Create New Campaign</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Create New Campaign</h1>
     </div>
 
     <!-- Steps Indicator -->
-    <div class="flex items-center justify-between mb-8">
-      <div v-for="(step, index) in steps" :key="step.title" class="flex items-center">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-between mb-6 md:mb-8 space-y-4 sm:space-y-0">
+      <div v-for="(step, index) in steps" :key="step.title" class="flex items-center w-full sm:w-auto">
         <div
           class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium"
           :class="{
@@ -21,7 +21,7 @@
           {{ index + 1 }}
         </div>
         <span
-          class="ml-2 text-sm font-medium"
+          class="ml-2 text-sm font-medium whitespace-nowrap"
           :class="{
             'text-purple-600': currentStep >= index + 1,
             'text-gray-500': currentStep < index + 1,
@@ -31,7 +31,7 @@
         </span>
         <div
           v-if="index < steps.length - 1"
-          class="w-24 h-0.5 mx-4"
+          class="hidden sm:block w-16 md:w-24 h-0.5 mx-2 md:mx-4"
           :class="{
             'bg-purple-600': currentStep > index + 1,
             'bg-gray-200': currentStep <= index + 1,
@@ -41,7 +41,7 @@
     </div>
 
     <!-- Step Content -->
-    <div class="bg-white rounded-xl border border-gray-200 p-6">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
       <!-- Step 1: Select Platform -->
       <div v-if="currentStep === 1">
         <div class="space-y-4">
@@ -57,17 +57,17 @@
 
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Select Platform</label>
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               <button
                 v-for="platform in platforms"
                 :key="platform.name"
                 @click="selectPlatform(platform.name)"
-                class="p-4 border rounded-xl text-left hover:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                class="p-4 border rounded-xl text-left hover:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500 flex items-center sm:block"
                 :class="{
                   'border-purple-500 bg-purple-50': campaignData.platform === platform.name,
                 }"
               >
-                <img :src="platform.icon" :alt="platform.name" class="w-6 h-6 mb-2" />
+                <img :src="platform.icon" :alt="platform.name" class="w-6 h-6 sm:mb-2 mr-3 sm:mr-0" />
                 <span class="font-medium">{{ platform.name }}</span>
               </button>
             </div>

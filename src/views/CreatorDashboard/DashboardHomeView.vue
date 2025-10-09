@@ -1,13 +1,13 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-4 md:space-y-6">
     <!-- Header Section -->
-    <div class="flex justify-between items-center">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
+        <h1 class="text-xl md:text-2xl font-bold text-gray-800">Dashboard Overview</h1>
         <p class="text-gray-500 mt-1">Track your social growth campaigns</p>
       </div>
       <button
-        class="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-500 text-white rounded-lg flex items-center"
+        class="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-500 text-white rounded-lg flex items-center justify-center sm:justify-start"
       >
         <span class="material-icons mr-2">add</span>
         Create Campaign
@@ -16,18 +16,18 @@
 
     <!-- Wallet Balance Card -->
     <div
-      class="bg-gradient-to-r from-purple-600 via-blue-500 to-orange-400 p-6 rounded-2xl text-white"
+      class="bg-gradient-to-r from-purple-600 via-blue-500 to-orange-400 p-4 md:p-6 rounded-2xl text-white"
     >
       <div class="flex items-center mb-4">
         <span class="material-icons mr-2">account_balance_wallet</span>
         <span class="font-medium">Wallet Balance</span>
       </div>
-      <div class="text-3xl font-bold mb-2">$2,847.50</div>
+      <div class="text-2xl md:text-3xl font-bold mb-2">$2,847.50</div>
       <div class="text-white/80">Available for campaigns</div>
     </div>
 
     <!-- Statistics Grid -->
-    <div class="grid grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       <!-- Active Campaigns -->
       <div class="bg-white p-6 rounded-xl border border-gray-200">
         <div class="flex items-center justify-between mb-4">
@@ -69,15 +69,17 @@
     </div>
 
     <!-- Performance Chart -->
-    <div class="bg-white p-6 rounded-xl border border-gray-200">
+    <div class="bg-white p-4 md:p-6 rounded-xl border border-gray-200">
       <h3 class="font-medium text-gray-800 mb-4">Campaign Performance</h3>
-      <CampaignChart :chartData="chartData" />
+      <div class="w-full overflow-x-auto">
+        <CampaignChart :chartData="chartData" />
+      </div>
     </div>
 
     <!-- Active Campaigns -->
-    <div class="bg-white p-6 rounded-xl border border-gray-200">
+    <div class="bg-white p-4 md:p-6 rounded-xl border border-gray-200">
       <h3 class="font-medium text-gray-800 mb-4">Active Campaigns</h3>
-      <div class="space-y-4">
+      <div class="space-y-3 md:space-y-4">
         <div
           v-for="campaign in activeCampaigns"
           :key="campaign.id"

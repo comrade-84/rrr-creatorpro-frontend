@@ -1,14 +1,21 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6 p-4 sm:p-6">
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Earnings</h1>
+      <div class="flex flex-wrap gap-2 text-sm text-gray-600">
+        <span>{{ formatDate(transaction.date) }}</span>
+        <span class="hidden sm:inline">•</span>
+        <span>{{ transaction.description }}</span>
+      </div>
       <p class="text-gray-600">Track your earnings and manage withdrawals</p>
     </div>
 
     <!-- Wallet Balance Card -->
     <Card class="bg-gradient-to-br from-amber-500 to-orange-600 text-white border-0">
-      <CardHeader class="flex flex-row items-center justify-between">
+      <CardHeader
+        class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+      >
         <CardTitle class="flex items-center space-x-2">
           <Wallet size="24" />
           <span>Available Balance</span>
@@ -16,24 +23,20 @@
         <Button
           variant="secondary"
           size="sm"
-          class="bg-white/20 text-white border-white/30 hover:bg-white/30"
+          class="bg-white/20 text-white border-white/30 w-full sm:w-[120px] hover:bg-white/30"
         >
           <Download size="16" class="mr-2" />
           Withdraw
         </Button>
       </CardHeader>
       <CardContent>
-        <div class="text-4xl font-bold mb-2">
-          ${{ earningsData.availableBalance.toFixed(2) }}
-        </div>
+        <div class="text-4xl font-bold mb-2">${{ earningsData.availableBalance.toFixed(2) }}</div>
         <p class="text-amber-100">Ready for withdrawal</p>
 
-        <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+        <div class="mt-4 grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 text-sm">
           <div>
             <p class="text-amber-200">Pending Earnings</p>
-            <p class="font-bold">
-              ${{ earningsData.pendingEarnings.toFixed(2) }}
-            </p>
+            <p class="font-bold">${{ earningsData.pendingEarnings.toFixed(2) }}</p>
           </div>
           <div>
             <p class="text-amber-200">Total Earned</p>
@@ -44,12 +47,10 @@
     </Card>
 
     <!-- Earnings Summary -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
       <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium text-gray-600">
-            This Month
-          </CardTitle>
+        <CardHeader class="pb-2">
+          <CardTitle class="text-sm font-medium text-gray-600"> This Month </CardTitle>
           <TrendingUp class="h-4 w-4 text-green-600" />
         </CardHeader>
         <CardContent>
@@ -64,10 +65,8 @@
       </Card>
 
       <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium text-gray-600">
-            Last Month
-          </CardTitle>
+        <CardHeader class="pb-2">
+          <CardTitle class="text-sm font-medium text-gray-600"> Last Month </CardTitle>
           <CreditCard class="h-4 w-4 text-purple-600" />
         </CardHeader>
         <CardContent>
@@ -79,10 +78,8 @@
       </Card>
 
       <Card>
-        <CardHeader class="flex flex-row items-center justify-between pb-2">
-          <CardTitle class="text-sm font-medium text-gray-600">
-            Average per Task
-          </CardTitle>
+        <CardHeader class="pb-2">
+          <CardTitle class="text-sm font-medium text-gray-600"> Average per Task </CardTitle>
           <CheckCircle class="h-4 w-4 text-blue-600" />
         </CardHeader>
         <CardContent>
@@ -98,20 +95,22 @@
         <CardTitle>Withdrawal Methods</CardTitle>
       </CardHeader>
       <CardContent>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div
             class="p-4 border border-gray-200 rounded-lg hover:border-purple-300 cursor-pointer transition-colors"
           >
-            <div class="flex items-center space-x-3">
+            <div class="flex items-start sm:items-center gap-3">
               <div
-                class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"
+                class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0"
               >
                 <CreditCard size="24" class="text-blue-600" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <h4 class="font-medium text-gray-900">PayPal</h4>
-                <p class="text-sm text-gray-600">
-                  Instant withdrawal • $1 fee
+                <p class="text-sm text-gray-600 flex flex-wrap gap-2">
+                  <span>Instant withdrawal</span>
+                  <span class="hidden sm:inline">•</span>
+                  <span>$1 fee</span>
                 </p>
               </div>
             </div>
@@ -120,18 +119,20 @@
           <div
             class="p-4 border border-gray-200 rounded-lg hover:border-purple-300 cursor-pointer transition-colors opacity-50"
           >
-            <div class="flex items-center space-x-3">
+            <div class="flex items-start sm:items-center gap-3">
               <div
-                class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"
+                class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0"
               >
                 <CreditCard size="24" class="text-green-600" />
               </div>
-              <div>
+              <div class="min-w-0">
                 <h4 class="font-medium text-gray-900">Bank Transfer</h4>
-                <p class="text-sm text-gray-600">
-                  1-3 business days • No fee
+                <p class="text-sm text-gray-600 flex flex-wrap gap-2">
+                  <span>1-3 business days</span>
+                  <span class="hidden sm:inline">•</span>
+                  <span>No fee</span>
                 </p>
-                <Badge variant="outline" class="mt-1 text-xs">Coming Soon</Badge>
+                <Badge variant="outline" class="mt-2 text-xs">Coming Soon</Badge>
               </div>
             </div>
           </div>
@@ -141,9 +142,11 @@
 
     <!-- Transaction History -->
     <Card>
-      <CardHeader class="flex flex-row items-center justify-between">
+      <CardHeader
+        class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+      >
         <CardTitle>Transaction History</CardTitle>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" class="w-full sm:w-auto">
           <Download size="16" class="mr-2" />
           Export
         </Button>
@@ -153,11 +156,11 @@
           <div
             v-for="transaction in transactionHistory"
             :key="transaction.id"
-            class="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between p-4 bg-gray-50 rounded-lg"
           >
-            <div class="flex items-center space-x-4">
+            <div class="flex items-start space-x-4 min-w-0 flex-1">
               <div
-                class="p-2 rounded-lg"
+                class="p-2 rounded-lg flex-shrink-0"
                 :class="transaction.type === 'earning' ? 'bg-green-100' : 'bg-blue-100'"
               >
                 <TrendingUp
@@ -165,17 +168,13 @@
                   size="20"
                   class="text-green-600"
                 />
-                <Download
-                  v-else
-                  size="20"
-                  class="text-blue-600"
-                />
+                <Download v-else size="20" class="text-blue-600" />
               </div>
-              <div>
-                <h4 class="font-medium text-gray-900">
+              <div class="min-w-0 flex-1">
+                <h4 class="font-medium text-gray-900 truncate">
                   {{ transaction.task }}
                 </h4>
-                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                <div class="flex flex-wrap gap-2 text-sm text-gray-600">
                   <span>{{ formatDate(transaction.date) }}</span>
                   <span>•</span>
                   <span>{{ transaction.description }}</span>
@@ -233,15 +232,15 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref } from 'vue'
 
 // UI components
-import Card from "../components/ui/Card.vue"
-import CardHeader from "../components/ui/CardHeader.vue"
-import CardContent from "../components/ui/CardContent.vue"
-import CardTitle from "../components/ui/CardTitle.vue"
-import Button from "../components/ui/Button.vue"
-import Badge from "../components/ui/Badge.vue"
+import Card from '../../components/ui/Card.vue'
+import CardHeader from '../../components/ui/CardHeader.vue'
+import CardContent from '../../components/ui/CardContent.vue'
+import CardTitle from '../../components/ui/CardTitle.vue'
+import Button from '../../components/ui/Button.vue'
+import Badge from '../../components/ui/Badge.vue'
 
 // Icons
 import {
@@ -253,80 +252,80 @@ import {
   CheckCircle,
   Clock,
   X,
-} from "lucide-vue-next"
+} from 'lucide-vue-next'
 
 const transactionHistory = ref([
   {
     id: 1,
-    date: "2024-01-15",
-    task: "TechStartup Growth Campaign",
-    type: "earning",
-    amount: "$2.50",
-    status: "paid",
-    description: "Instagram Follow Task",
+    date: '2024-01-15',
+    task: 'TechStartup Growth Campaign',
+    type: 'earning',
+    amount: '$2.50',
+    status: 'paid',
+    description: 'Instagram Follow Task',
   },
   {
     id: 2,
-    date: "2024-01-14",
-    task: "Fashion Brand Boost",
-    type: "earning",
-    amount: "$1.25",
-    status: "paid",
-    description: "Instagram Like Task",
+    date: '2024-01-14',
+    task: 'Fashion Brand Boost',
+    type: 'earning',
+    amount: '$1.25',
+    status: 'paid',
+    description: 'Instagram Like Task',
   },
   {
     id: 3,
-    date: "2024-01-13",
-    task: "Food Blog Engagement",
-    type: "earning",
-    amount: "$3.00",
-    status: "pending",
-    description: "Instagram Comment Task",
+    date: '2024-01-13',
+    task: 'Food Blog Engagement',
+    type: 'earning',
+    amount: '$3.00',
+    status: 'pending',
+    description: 'Instagram Comment Task',
   },
   {
     id: 4,
-    date: "2024-01-12",
-    task: "Withdrawal to PayPal",
-    type: "withdrawal",
-    amount: "-$50.00",
-    status: "completed",
-    description: "PayPal: john.doe@email.com",
+    date: '2024-01-12',
+    task: 'Withdrawal to PayPal',
+    type: 'withdrawal',
+    amount: '-$50.00',
+    status: 'completed',
+    description: 'PayPal: john.doe@email.com',
   },
   {
     id: 5,
-    date: "2024-01-11",
-    task: "Fitness Challenge",
-    type: "earning",
-    amount: "$2.00",
-    status: "paid",
-    description: "TikTok Follow Task",
+    date: '2024-01-11',
+    task: 'Fitness Challenge',
+    type: 'earning',
+    amount: '$2.00',
+    status: 'paid',
+    description: 'TikTok Follow Task',
   },
   {
     id: 6,
-    date: "2024-01-10",
-    task: "Music Artist Promotion",
-    type: "earning",
-    amount: "$1.75",
-    status: "paid",
-    description: "Instagram Like Task",
+    date: '2024-01-10',
+    task: 'Music Artist Promotion',
+    type: 'earning',
+    amount: '$1.75',
+    status: 'paid',
+    description: 'Instagram Like Task',
   },
   {
     id: 7,
-    date: "2024-01-09",
-    task: "Travel Blog Comments",
-    type: "earning",
-    amount: "$4.00",
-    status: "paid",
-    description: "Instagram Comment Task",
+    date: '2024-01-09',
+    task: 'Travel Blog Comments',
+    type: 'earning',
+    amount: '$4.00',
+    status: 'paid',
+    description: 'Instagram Comment Task',
   },
   {
     id: 8,
-    date: "2024-01-08",
-    task: "Startup Launch Support",
-    type: "earning",
-    amount: "$2.25",
-    status: "paid",
-    description: "Instagram Follow Task",
+    date: '2024-01-08',
+    task: 'Startup Launch Support',
+    type: 'earning',
+    amount: '$2.25',
+    status: 'paid',
+    description: 'Instagram Follow Task',
   },
 ])
 
@@ -341,10 +340,10 @@ const earningsData = ref({
 
 const formatDate = (dateString) => {
   const date = new Date(dateString)
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
   })
 }
 </script>

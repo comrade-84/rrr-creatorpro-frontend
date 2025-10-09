@@ -10,8 +10,18 @@ import './assets/tailwind.css'
 const app = createApp(App)
 app.use(VueApexCharts);
 
-app.use(createPinia())
+const pinia = createPinia()
+app.use(pinia)
 app.use(router)
 
+// Initialize authentication state
+import { useAuthStore } from '@/stores/auth'
+const authStore = useAuthStore(pinia)
 
-app.mount('#app')
+// Initialize auth state before mounting the app
+authStore.initializeAuth().then(() => {
+    app.mount('#app')
+}).catch(() => {
+    // Mount the app even if auth fails
+    app.mount('#app')
+})

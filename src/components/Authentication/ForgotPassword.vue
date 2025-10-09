@@ -107,10 +107,39 @@
 
               <button
                 type="submit"
-                class="w-full h-11 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors"
+                :disabled="isLoading"
+                class="w-full h-11 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Send Reset Link
+                <span v-if="isLoading" class="flex items-center justify-center">
+                  <svg
+                    class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      class="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      stroke-width="4"
+                    ></circle>
+                    <path
+                      class="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
+                  </svg>
+                  Sending...
+                </span>
+                <span v-else>Send Reset Link</span>
               </button>
+
+              <!-- Error Message -->
+              <div v-if="error" class="mt-4 text-sm text-red-600 text-center">
+                {{ error }}
+              </div>
             </form>
 
             <div class="mt-6 text-center">
@@ -148,19 +177,31 @@
 </template>
 
 <script>
+import auth from '@/services/apiendpoints'
+
 export default {
   name: 'ForgotPasswordPage',
-  // Removed onNavigate prop as we're using router-link
   data() {
     return {
       email: '',
       isLinkSent: false,
+      error: '',
+      isLoading: false,
     }
   },
   methods: {
-    handleSubmit() {
-      // Simulate sending reset link
-      this.isLinkSent = true
+    async handleSubmit() {
+      this.error = ''
+      this.isLoading = true
+
+      try {
+        await auth.forgotPassword({ email: this.email })
+        this.isLinkSent = true
+      } catch (err) {
+        this.error = err.response?.data?.message || 'Failed to send reset link. Please try again.'
+      } finally {
+        this.isLoading = false
+      }
     },
   },
 }

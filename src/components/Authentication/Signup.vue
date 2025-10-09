@@ -13,9 +13,7 @@
       <div class="absolute inset-0 flex items-center justify-center">
         <div class="text-center text-white px-8">
           <h1 class="text-4xl font-bold mb-4">Join Our Platform</h1>
-          <p class="text-lg opacity-90">
-            Create your account and start your journey
-          </p>
+          <p class="text-lg opacity-90">Create your account and start your journey</p>
         </div>
       </div>
     </div>
@@ -30,9 +28,7 @@
             >
               Create Account
             </h2>
-            <p class="text-gray-500 mt-2">
-              Join thousands of users on our platform
-            </p>
+            <p class="text-gray-500 mt-2">Join thousands of users on our platform</p>
           </div>
 
           <!-- Role Selection Toggle -->
@@ -42,9 +38,7 @@
               class="flex items-center justify-between p-3 mt-1.5 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border"
             >
               <div class="flex items-center space-x-3">
-                <span
-                  :class="['font-medium', isCreator ? 'text-purple-600' : 'text-gray-500']"
-                >
+                <span :class="['font-medium', isCreator ? 'text-purple-600' : 'text-gray-500']">
                   Creator
                 </span>
                 <input
@@ -53,9 +47,7 @@
                   @change="toggleRole"
                   class="h-5 w-10 rounded-full appearance-none cursor-pointer border transition-colors bg-gray-300 checked:bg-blue-600"
                 />
-                <span
-                  :class="['font-medium', !isCreator ? 'text-blue-600' : 'text-gray-500']"
-                >
+                <span :class="['font-medium', !isCreator ? 'text-blue-600' : 'text-gray-500']">
                   Tasker
                 </span>
               </div>
@@ -78,9 +70,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label for="email" class="block text-sm font-medium text-gray-700">
-                Email
-              </label>
+              <label for="email" class="block text-sm font-medium text-gray-700"> Email </label>
               <input
                 id="email"
                 type="email"
@@ -119,18 +109,48 @@
               />
             </div>
 
+            <!-- Error Message -->
+            <div v-if="error" class="mt-2 text-red-600 text-sm">
+              {{ error }}
+            </div>
+
             <button
               type="submit"
-              class="w-full h-10 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium mt-4"
+              :disabled="isLoading"
+              class="w-full h-10 rounded-md bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium mt-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
-              Create Account
+              <span v-if="isLoading" class="mr-2">
+                <!-- Loading spinner -->
+                <svg
+                  class="animate-spin h-5 w-5 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </span>
+              {{ isLoading ? 'Creating Account...' : 'Create Account' }}
             </button>
           </form>
 
           <div class="text-center mt-6 pt-4 border-t border-gray-200">
             <p class="text-gray-500">
               Already have an account?
-              <router-link to="/log-in"
+              <router-link
+                to="/log-in"
                 class="text-blue-600 hover:text-blue-800 font-medium underline underline-offset-4"
               >
                 Sign In
@@ -144,40 +164,90 @@
 </template>
 
 <script>
+import { useAuthStore } from '@/stores/auth'
+import auth from '@/services/apiendpoints'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
 export default {
-  name: "SignUpPage",
-  props: {
-    onNavigate: {
-      type: Function,
-      required: true,
-    },
+  name: 'SignUpPage',
+  setup() {
+    const router = useRouter()
+    const authStore = useAuthStore()
+    const error = ref('')
+    const isLoading = ref(false)
+
+    return {
+      error,
+      isLoading,
+      authStore,
+      router,
+    }
   },
   data() {
     return {
       formData: {
-        fullName: "",
-        email: "",
-        password: "",
-        confirmPassword: "",
+        fullName: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
       },
       isCreator: true,
-    };
+    }
   },
   methods: {
-    handleSubmit() {
-      if (this.formData.password !== this.formData.confirmPassword) {
-        alert("Passwords do not match");
-        return;
+    async handleSubmit() {
+      try {
+        this.error = ''
+        this.isLoading = true
+
+        // Validate passwords match
+        if (this.formData.password !== this.formData.confirmPassword) {
+          this.error = 'Passwords do not match'
+          return
+        }
+
+        // Validate password strength
+        if (this.formData.password.length < 8) {
+          this.error = 'Password must be at least 8 characters long'
+          return
+        }
+
+        // Prepare registration data
+        const registrationData = {
+          name: this.formData.fullName,
+          email: this.formData.email,
+          password: this.formData.password,
+          password_confirmation: this.formData.confirmPassword,
+          role: this.isCreator ? 'creator' : 'tasker',
+        }
+
+        // Register user
+        const response = await auth.register(registrationData)
+
+        // Store token and email
+        if (response.data.auth_token) {
+          localStorage.setItem('token', response.data.auth_token)
+          this.authStore.token = response.data.auth_token
+        }
+        localStorage.setItem('pendingVerificationEmail', this.formData.email)
+
+        // Navigate to email verification page
+        await this.router.push({
+          name: 'EmailVerification',
+          params: { email: this.formData.email },
+        })
+      } catch (err) {
+        console.error('Registration error:', err)
+        this.error = err.response?.data?.message || 'Registration failed. Please try again.'
+      } finally {
+        this.isLoading = false
       }
-      // Simulate signup success
-      this.onNavigate("email-verification", this.formData.email);
     },
     toggleRole(event) {
-      this.isCreator = !event.target.checked;
+      this.isCreator = !event.target.checked
     },
   },
-};
+}
 </script>
-<style scoped>
-
-</style>
+<style scoped></style>

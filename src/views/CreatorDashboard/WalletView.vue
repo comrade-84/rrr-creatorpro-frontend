@@ -1,37 +1,37 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-4 md:space-y-6">
     <!-- Header -->
     <div>
-      <h1 class="text-2xl font-bold text-gray-800">Wallet</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Wallet</h1>
       <p class="text-gray-500 mt-1">Manage your account balance and transactions</p>
     </div>
 
     <!-- Balance Card -->
-    <div class="bg-gradient-to-r from-purple-600 via-blue-500 to-orange-400 p-6 rounded-2xl">
-      <div class="mb-6">
+    <div class="bg-gradient-to-r from-purple-600 via-blue-500 to-orange-400 p-4 md:p-6 rounded-2xl">
+      <div class="mb-4 md:mb-6">
         <div class="flex items-center mb-2">
           <span class="material-icons text-white mr-2">account_balance_wallet</span>
           <span class="text-white font-medium">Current Balance</span>
         </div>
-        <div class="text-4xl font-bold text-white">$2,847.5</div>
+        <div class="text-3xl md:text-4xl font-bold text-white">$2,847.5</div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex space-x-3">
+      <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
         <button
-          class="px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg flex items-center"
+          class="w-full sm:w-auto px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg flex items-center justify-center"
         >
           <span class="material-icons text-sm mr-2">add</span>
           Deposit via Paystack
         </button>
-        <button class="px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 rounded-lg">
+        <button class="w-full sm:w-auto px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 rounded-lg text-center">
           Withdraw
         </button>
       </div>
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       <!-- Total Deposits -->
       <div class="bg-white p-6 rounded-xl border border-gray-200">
         <div class="flex items-center justify-between mb-4">
@@ -65,14 +65,14 @@
 
     <!-- Transaction History -->
     <div class="bg-white rounded-xl border border-gray-200">
-      <div class="p-6 border-b border-gray-200">
+      <div class="p-4 md:p-6 border-b border-gray-200">
         <h3 class="font-medium text-gray-800">Transaction History</h3>
       </div>
       <div class="divide-y divide-gray-100">
         <div
           v-for="transaction in transactions"
           :key="transaction.id"
-          class="p-4 flex items-center justify-between hover:bg-gray-50 cursor-pointer"
+          class="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-between space-y-2 sm:space-y-0 hover:bg-gray-50 cursor-pointer"
           @click="showTransactionDetails(transaction)"
         >
           <div class="flex items-center space-x-4">

@@ -1,24 +1,24 @@
 <template>
-  <div class="p-6 max-w-4xl mx-auto space-y-6">
+  <div class="p-4 md:p-6 max-w-4xl mx-auto space-y-4 md:space-y-6">
     <!-- Header -->
     <div>
-      <h1 class="text-2xl font-bold text-gray-800">Settings</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Settings</h1>
       <p class="text-gray-500 mt-1">Manage your account preferences and security</p>
     </div>
 
     <!-- Profile Information Section -->
-    <div class="bg-white rounded-xl border border-gray-200 p-6">
-      <h2 class="text-lg font-medium text-gray-800 mb-6 flex items-center">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
+      <h2 class="text-base md:text-lg font-medium text-gray-800 mb-4 md:mb-6 flex items-center">
         <span class="material-icons mr-2">person</span>
         Profile Information
       </h2>
 
-      <div class="space-y-6">
+      <div class="space-y-4 md:space-y-6">
         <!-- Avatar Upload -->
-        <div class="flex items-start space-x-6">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
           <div class="relative">
             <div
-              class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden"
+              class="w-20 h-20 md:w-24 md:h-24 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden"
             >
               <img
                 v-if="preview"
@@ -26,7 +26,7 @@
                 alt="Avatar preview"
                 class="w-full h-full object-cover"
               />
-              <span v-else class="text-4xl font-bold text-gray-400">{{ userInitials }}</span>
+              <span v-else class="text-3xl md:text-4xl font-bold text-gray-400">{{ userInitials }}</span>
             </div>
             <label
               class="absolute -bottom-2 -right-2 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center cursor-pointer hover:bg-purple-700"
@@ -40,7 +40,7 @@
               <span class="material-icons text-white text-sm">add_a_photo</span>
             </label>
           </div>
-          <div>
+          <div class="text-center sm:text-left">
             <h3 class="font-medium text-gray-900">Upload Avatar</h3>
             <p class="text-sm text-gray-500 mt-1">JPG, PNG or GIF. Max size 2MB.</p>
           </div>
@@ -80,7 +80,7 @@
         <div>
           <button
             @click="saveProfile"
-            class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center space-x-2"
+            class="w-full sm:w-auto px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center justify-center space-x-2"
           >
             <span class="material-icons text-sm">save</span>
             <span>Save Profile</span>
@@ -89,12 +89,9 @@
       </div>
     </div>
 
-
-
-
    <!-- Change Password Section -->
-    <div class="bg-white rounded-xl border border-gray-200 p-6">
-      <h2 class="text-lg font-medium text-gray-800 mb-6 flex items-center">
+    <div class="bg-white rounded-xl border border-gray-200 p-4 md:p-6">
+      <h2 class="text-base md:text-lg font-medium text-gray-800 mb-4 md:mb-6 flex items-center">
         <span class="material-icons mr-2">lock</span>
         Change Password
       </h2>

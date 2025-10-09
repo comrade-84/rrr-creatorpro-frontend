@@ -1,14 +1,14 @@
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-4 md:space-y-6">
     <!-- Header -->
-    <div class="flex justify-between items-center">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
       <div>
-        <h1 class="text-2xl font-bold text-gray-800">Campaigns</h1>
+        <h1 class="text-xl md:text-2xl font-bold text-gray-800">Campaigns</h1>
         <p class="text-gray-500 mt-1">Manage your social growth campaigns</p>
       </div>
       <router-link
         to="/creator-dashboard/campaigns/create"
-        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center space-x-2"
+        class="w-full sm:w-auto px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center justify-center sm:justify-start space-x-2"
       >
         <span class="material-icons text-sm">add</span>
         <span>Create Campaign</span>
@@ -16,12 +16,12 @@
     </div>
 
     <!-- Campaigns Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
       <!-- Campaign Cards -->
       <div
         v-for="campaign in campaigns"
         :key="campaign.id"
-        class="bg-white rounded-xl border border-gray-200 p-6 space-y-4"
+        class="bg-white rounded-xl border border-gray-200 p-4 md:p-6 space-y-3 md:space-y-4"
       >
         <div class="flex justify-between items-start">
           <div class="space-y-1">

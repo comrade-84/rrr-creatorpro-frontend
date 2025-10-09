@@ -126,12 +126,12 @@
 </template>
 
 <script setup>
-import Card from "../components/ui/Card.vue"
-import CardHeader from "../components/ui/CardHeader.vue"
-import CardContent from "../components/ui/CardContent.vue"
-import CardTitle from "../components/ui/CardTitle.vue"
-import Button from "../components/ui/Button.vue"
-import Badge from "../components/ui/Badge.vue"
+import Card from "../../components/ui/Card.vue"
+import CardHeader from "../../components/ui/CardHeader.vue"
+import CardContent from "../../components/ui/CardContent.vue"
+import CardTitle from "../../components/ui/CardTitle.vue"
+import Button from "../../components/ui/Button.vue"
+import Badge from "../../components/ui/Badge.vue"
 
 import {
   Wallet,

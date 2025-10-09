@@ -1,16 +1,21 @@
 
 
-import AvailableTasks from "@/views/AvailableTasks.vue"
-import Dashboard from "@/views/Dashboard.vue"
-import Earnings from "@/views/Earnings.vue"
+// import AvailableTasks from "@/views/TaskerDashboard/AvailableTasks.vue"
+// import Earnings from "@/views/TaskerDashboard/Earnings.vue"
 import ForgotPasswordView from '@/views/Authentication/ForgotPasswordView.vue'
 import LandingPageView from '@/views/Authentication/LandingPageView.vue'
 import LoginView from '@/views/Authentication/LoginView.vue'
 import SignupView from '@/views/Authentication/SignupView.vue'
 import ResetPasswordView from '@/views/Authentication/ResetPasswordView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import { requireAuth, requireRole, redirectIfAuthenticated } from './guards'
+import { handleSocialAuth } from './socialAuth'
 import ResetSuccessView from '@/views/Authentication/ResetSuccessView.vue'
 import DashboardView from '@/views/CreatorDashboard/DashboardView.vue'
+import TaskerDashboardView from "@/views/TaskerDashboard/DashboardView.vue"
+import Earnings from "@/views/TaskerDashboard/Earnings.vue"
+// import DashboardView from "@/views/TaskerDashboard/DashboardView.vue"
+import AvailableTasks from "@/views/TaskerDashboard/AvailableTasks.vue"
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -36,21 +41,6 @@ const router = createRouter({
     //   component: ForgotPassword,
     // },
     {
-      path: "/AvailableTasks",
-      name: "AvailableTasks",
-      component: AvailableTasks,
-    },
-    {
-      path: "/Dashboard",
-      name: "Dashboard",
-      component: Dashboard
-    },
-    {
-      path: "/Earnings",
-      name: "Earnings",
-      component:Earnings
-    },
-    {
       path: '/',
       name: 'LandingPage',
       component: LandingPageView,
@@ -61,28 +51,40 @@ const router = createRouter({
       component: SignupView,
     },
     {
+      path: '/email-verification/:email?',
+      name: 'EmailVerification',
+      component: () => import('@/views/Authentication/EmailVerificationView.vue'),
+      props: true
+    },
+    {
       path: '/log-in',
       name: 'Login',
       component: LoginView,
+      beforeEnter: redirectIfAuthenticated,
     },
     {
       path: '/forgot-password',
       name: 'ForgotPassword',
       component: ForgotPasswordView,
+      meta: { requiresAuth: false, skipIfAuthenticated: false }
     },
     {
       path: '/reset-password',
-      name: 'ResetPasssword',
+      name: 'ResetPassword',
       component: ResetPasswordView,
+      props: (route) => ({ token: route.query.token, email: route.query.email }),
+      meta: { requiresAuth: false, skipIfAuthenticated: false }
     },
     {
       path: '/reset-success',
       name: 'ResetSuccess',
-      component: ResetSuccessView
+      component: ResetSuccessView,
+      meta: { requiresAuth: false, skipIfAuthenticated: false }
     },
     {
       path: '/creator-dashboard',
       component: DashboardView,
+      beforeEnter: requireRole(['creator']),
       children: [
         {
           path: '',
@@ -116,9 +118,61 @@ const router = createRouter({
         }
       ]
 
-    }
+    },
+    {
+      path: '/tasker-dashboard',
+      component: TaskerDashboardView,
+      beforeEnter: [requireRole(['tasker']), handleSocialAuth],
+      children: [
+        {
+          path: '',  // default route
+          name: 'tasker-dashboard-home',
+          component: () => import('@/views/TaskerDashboard/TaskerHomeView.vue')
+        },
+        {
+          path: 'available-tasks',
+          name: 'available-tasks',
+          component: () => import('@/views/TaskerDashboard/AvailableTasks.vue')
+        },
+        {
+          path: 'my-tasks',
+          name: 'my-tasks',
+          component: () => import('@/views/TaskerDashboard/MyTasks.vue')
+        },
+        {
+          path: 'earnings',
+          name: 'earnings',
+          component: () => import('@/views/TaskerDashboard/Earnings.vue')
+        },
+        {
+          path: 'settings',
+          name: 'tasker-settings',
+          component: () => import('@/views/TaskerDashboard/Settings.vue')
+        },
+        {
+          path: 'reports',
+          name: 'tasker-reports',
+          component: () => import('@/views/TaskerDashboard/Reports.vue')
+        }
+      ]
+    },
+    {
+      path: '/unauthorized',
+      name: 'unauthorized',
+      component: LoginView,
+      meta: { requiresAuth: false }
+    },
 
+    {
+      path: '/unauthorized',
+      name: 'unauthorized',
+      component: () => import('@/views/Authentication/LoginView.vue'),
+      meta: { requiresAuth: false }
+    }
   ],
 })
+
+// Global navigation guard to handle social auth callbacks
+router.beforeEach(handleSocialAuth);
 
 export default router
