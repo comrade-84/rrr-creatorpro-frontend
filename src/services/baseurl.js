@@ -9,7 +9,9 @@ api.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
         if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+            // Clean the token and ensure proper formatting
+            const cleanToken = token.replace(/\s+/g, '').trim();
+            config.headers.Authorization = `Bearer ${cleanToken}`;
         }
         return config;
     },

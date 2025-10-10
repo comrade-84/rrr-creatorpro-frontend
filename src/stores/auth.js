@@ -168,9 +168,12 @@ export const useAuthStore = defineStore('auth', {
                     throw new Error('No token provided');
                 }
 
+                // Clean the token (remove any URL encoding or extra characters)
+                const cleanToken = token.replace(/\s+/g, '').trim();
+
                 // First store the token
-                this.token = token;
-                localStorage.setItem('token', token);
+                this.token = cleanToken;
+                localStorage.setItem('token', cleanToken);
                 this.isAuthenticated = true;
 
                 // Then fetch the user data
@@ -196,7 +199,8 @@ export const useAuthStore = defineStore('auth', {
                 if (user.role) {
                     const dashboardPath = this.getDashboardPath(user.role);
                     if (dashboardPath) {
-                        await router.replace(dashboardPath);
+                        // Use router.push with replace option to clean up the URL
+                        await router.push({ path: dashboardPath, replace: true });
                     }
                 } else {
                     console.warn('No role found for user:', user);
