@@ -3,11 +3,6 @@
     <!-- Header -->
     <div>
       <h1 class="text-2xl font-bold text-gray-900">Earnings</h1>
-      <div class="flex flex-wrap gap-2 text-sm text-gray-600">
-        <span>{{ formatDate(transaction.date) }}</span>
-        <span class="hidden sm:inline">•</span>
-        <span>{{ transaction.description }}</span>
-      </div>
       <p class="text-gray-600">Track your earnings and manage withdrawals</p>
     </div>
 
@@ -30,7 +25,7 @@
         </Button>
       </CardHeader>
       <CardContent>
-        <div class="text-4xl font-bold mb-2">${{ earningsData.availableBalance.toFixed(2) }}</div>
+        <div class="text-4xl font-bold mb-2">${{ user?.wallet_balance || '0.00' }}</div>
         <p class="text-amber-100">Ready for withdrawal</p>
 
         <div class="mt-4 grid grid-cols-1 xs:grid-cols-2 gap-3 sm:gap-4 text-sm">
@@ -232,10 +227,14 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 
 // UI components
 import Card from '../../components/ui/Card.vue'
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
 import CardHeader from '../../components/ui/CardHeader.vue'
 import CardContent from '../../components/ui/CardContent.vue'
 import CardTitle from '../../components/ui/CardTitle.vue'

@@ -5,12 +5,18 @@
       <button @click="$router.back()" class="text-gray-500 hover:text-gray-700">
         <span class="material-icons">arrow_back</span>
       </button>
-      <h1 class="text-xl md:text-2xl font-bold text-gray-800">Create New Campaign</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-g">Create New Campaign</h1>
     </div>
 
     <!-- Steps Indicator -->
-    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-between mb-6 md:mb-8 space-y-4 sm:space-y-0">
-      <div v-for="(step, index) in steps" :key="step.title" class="flex items-center w-full sm:w-auto">
+    <div
+      class="flex flex-col sm:flex-row items-start sm:items-center justify-start sm:justify-between mb-6 md:mb-8 space-y-4 sm:space-y-0"
+    >
+      <div
+        v-for="(step, index) in steps"
+        :key="step.title"
+        class="flex items-center w-full sm:w-auto"
+      >
         <div
           class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium"
           :class="{
@@ -56,6 +62,26 @@
           </div>
 
           <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Campaign Description</label>
+            <textarea
+              v-model="campaignData.description"
+              rows="3"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              placeholder="Describe what you want users to do"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Requirements</label>
+            <textarea
+              v-model="campaignData.requirements"
+              rows="2"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+              placeholder="Specify any requirements for users to participate"
+            ></textarea>
+          </div>
+
+          <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Select Platform</label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
               <button
@@ -67,7 +93,11 @@
                   'border-purple-500 bg-purple-50': campaignData.platform === platform.name,
                 }"
               >
-                <img :src="platform.icon" :alt="platform.name" class="w-6 h-6 sm:mb-2 mr-3 sm:mr-0" />
+                <img
+                  :src="platform.icon"
+                  :alt="platform.name"
+                  class="w-6 h-6 sm:mb-2 mr-3 sm:mr-0"
+                />
                 <span class="font-medium">{{ platform.name }}</span>
               </button>
             </div>
@@ -79,9 +109,9 @@
       <div v-if="currentStep === 2">
         <div class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Creator's URL</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Target URL</label>
             <input
-              v-model="campaignData.creatorUrl"
+              v-model="campaignData.target_url"
               type="url"
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
               :placeholder="`Enter your ${campaignData.platform} profile URL`"
@@ -91,7 +121,7 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Engagement Type</label>
             <select
-              v-model="campaignData.engagementType"
+              v-model="campaignData.type"
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             >
               <option value="">Select engagement type</option>
@@ -100,19 +130,19 @@
                 :key="type.value"
                 :value="type.value"
               >
-                {{ type.label }} (${{ type.price }}/each)
+                {{ type.label }} (₦{{ type.price }}/each)
               </option>
             </select>
           </div>
 
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Target Amount</label>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Target Quantity</label>
             <input
-              v-model.number="campaignData.targetAmount"
+              v-model.number="campaignData.target_quantity"
               type="number"
               min="1"
               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-              placeholder="Enter target amount"
+              placeholder="Enter target quantity"
             />
           </div>
         </div>
@@ -131,15 +161,15 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-600">Engagement Type:</span>
-                <span class="font-medium capitalize">{{ campaignData.engagementType }}</span>
+                <span class="font-medium capitalize">{{ campaignData.type }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-gray-600">Target Amount:</span>
-                <span class="font-medium">{{ campaignData.targetAmount }}</span>
+                <span class="text-gray-600">Target Quantity:</span>
+                <span class="font-medium">{{ campaignData.target_quantity }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-600">Estimated Cost:</span>
-                <span class="font-medium">${{ estimatedCost }}</span>
+                <span class="font-medium">₦{{ estimatedCost }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-600">Estimated Delivery:</span>
@@ -172,12 +202,35 @@
       <button
         v-else
         @click="submitCampaign"
-        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg flex items-center space-x-2 ml-auto"
+        :disabled="isSubmitting"
+        class="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 disabled:cursor-not-allowed text-white rounded-lg flex items-center space-x-2 ml-auto"
       >
-        Submit Campaign
+        <svg
+          v-if="isSubmitting"
+          class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+        {{ isSubmitting ? 'Creating Campaign...' : 'Submit Campaign' }}
       </button>
     </div>
   </div>
+  <Toaster position="top-right" richColors />
 </template>
 
 <script>
@@ -186,11 +239,21 @@ import facebookIcon from '@/assets/social-icons/facebook.png'
 import tiktokIcon from '@/assets/social-icons/tiktok.png'
 import xIcon from '@/assets/social-icons/twitter.png'
 import youtubeIcon from '@/assets/social-icons/youtube.png'
+import auth from '@/services/apiendpoints'
+import { toast, Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 
 export default {
   name: 'CreateCampaignView',
+  components: {
+    Toaster,
+  },
+  created() {
+    this.fetchPlatformPrices()
+  },
   data() {
     return {
+      isSubmitting: false,
       currentStep: 1,
       steps: [{ title: 'Select Platform' }, { title: 'Set Goal' }, { title: 'Budget & Payment' }],
       platforms: [
@@ -237,54 +300,79 @@ export default {
       },
       campaignData: {
         title: '',
+        description: '',
+        requirements: '',
         platform: '',
-        creatorUrl: '',
-        engagementType: '',
-        targetAmount: null,
+        type: '',
+        target_url: '',
+        target_quantity: null,
       },
+      platformPrices: [],
     }
   },
   computed: {
     availableEngagementTypes() {
-      return this.campaignData.platform ? this.engagementTypes[this.campaignData.platform] : []
+      if (!this.campaignData.platform) return []
+      return this.platformPrices
+        .filter((price) => price.platform === this.campaignData.platform && price.is_active)
+        .map((price) => ({
+          value: price.type,
+          label: price.type.charAt(0).toUpperCase() + price.type.slice(1),
+          price: price.price_per_unit,
+        }))
     },
     estimatedCost() {
       if (
-        !this.campaignData.targetAmount ||
-        !this.campaignData.engagementType ||
+        !this.campaignData.target_quantity ||
+        !this.campaignData.type ||
         !this.campaignData.platform
       )
         return 0
-      const selectedType = this.engagementTypes[this.campaignData.platform].find(
-        (type) => type.value === this.campaignData.engagementType,
+      const selectedType = this.platformPrices.find(
+        (price) =>
+          price.platform === this.campaignData.platform && price.type === this.campaignData.type,
       )
       return selectedType
-        ? (this.campaignData.targetAmount * parseFloat(selectedType.price)).toFixed(2)
+        ? (this.campaignData.target_quantity * parseFloat(selectedType.price_per_unit)).toFixed(2)
         : 0
     },
   },
   methods: {
+    async fetchPlatformPrices() {
+      try {
+        const response = await auth.getPlatformPrices()
+        this.platformPrices = response.data.prices
+      } catch (error) {
+        console.error('Error fetching platform prices:', error)
+      }
+    },
     selectPlatform(platform) {
-      this.campaignData.platform = platform
+      this.campaignData.platform = platform.toLowerCase()
+      this.campaignData.type = '' // Reset type when platform changes
     },
     nextStep() {
       if (this.currentStep === 1) {
-        if (!this.campaignData.title || !this.campaignData.platform) {
-          alert('Please fill in all fields before proceeding')
+        if (
+          !this.campaignData.title ||
+          !this.campaignData.description ||
+          !this.campaignData.requirements ||
+          !this.campaignData.platform
+        ) {
+          toast.error('Please fill in all fields before proceeding')
           return
         }
       } else if (this.currentStep === 2) {
         if (
-          !this.campaignData.creatorUrl ||
-          !this.campaignData.engagementType ||
-          !this.campaignData.targetAmount
+          !this.campaignData.target_url ||
+          !this.campaignData.type ||
+          !this.campaignData.target_quantity
         ) {
-          alert('Please fill in all fields before proceeding')
+          toast.error('Please fill in all fields before proceeding')
           return
         }
         // Basic URL validation
-        if (!this.isValidUrl(this.campaignData.creatorUrl)) {
-          alert('Please enter a valid URL')
+        if (!this.isValidUrl(this.campaignData.target_url)) {
+          toast.error('Please enter a valid URL')
           return
         }
       }
@@ -298,11 +386,20 @@ export default {
         return false
       }
     },
-    submitCampaign() {
-      // Here you would typically make an API call to create the campaign
-      console.log('Submitting campaign:', this.campaignData)
-      // Navigate back to campaigns list after successful creation
-      this.$router.push('/creator-dashboard/campaigns')
+    async submitCampaign() {
+      if (this.isSubmitting) return
+
+      this.isSubmitting = true
+      try {
+        await auth.createCampaign(this.campaignData)
+        toast.success('Campaign created successfully!')
+        this.$router.push('/creator-dashboard/campaigns')
+      } catch (error) {
+        console.error('Error creating campaign:', error)
+        toast.error(error.response?.data?.message || 'Failed to create campaign. Please try again.')
+      } finally {
+        this.isSubmitting = false
+      }
     },
   },
 }

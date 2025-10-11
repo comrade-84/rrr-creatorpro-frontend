@@ -22,7 +22,7 @@
         </Button>
       </CardHeader>
       <CardContent>
-        <div class="text-3xl font-bold mb-2">$247.50</div>
+        <div class="text-3xl font-bold mb-2">${{ user?.wallet_balance || '0.00' }}</div>
         <p class="text-amber-100">Available for withdrawal</p>
       </CardContent>
     </Card>
@@ -108,14 +108,26 @@
             <div class="flex items-center space-x-4">
               <span class="font-bold text-gray-900">{{ task.reward }}</span>
               <Badge
-                :variant="task.status === 'completed' ? 'default' : task.status === 'pending' ? 'secondary' : 'outline'"
+                :variant="
+                  task.status === 'completed'
+                    ? 'default'
+                    : task.status === 'pending'
+                      ? 'secondary'
+                      : 'outline'
+                "
                 :class="{
                   'bg-green-100 text-green-800 border-green-200': task.status === 'completed',
                   'bg-orange-100 text-orange-800 border-orange-200': task.status === 'pending',
-                  'bg-blue-100 text-blue-800 border-blue-200': task.status === 'in-review'
+                  'bg-blue-100 text-blue-800 border-blue-200': task.status === 'in-review',
                 }"
               >
-                {{ task.status === 'completed' ? 'Completed' : task.status === 'pending' ? 'Pending' : 'In Review' }}
+                {{
+                  task.status === 'completed'
+                    ? 'Completed'
+                    : task.status === 'pending'
+                      ? 'Pending'
+                      : 'In Review'
+                }}
               </Badge>
             </div>
           </div>
@@ -126,12 +138,17 @@
 </template>
 
 <script setup>
-import Card from "../../components/ui/Card.vue"
-import CardHeader from "../../components/ui/CardHeader.vue"
-import CardContent from "../../components/ui/CardContent.vue"
-import CardTitle from "../../components/ui/CardTitle.vue"
-import Button from "../../components/ui/Button.vue"
-import Badge from "../../components/ui/Badge.vue"
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import Card from '../../components/ui/Card.vue'
+import CardHeader from '../../components/ui/CardHeader.vue'
+import CardContent from '../../components/ui/CardContent.vue'
+import CardTitle from '../../components/ui/CardTitle.vue'
+import Button from '../../components/ui/Button.vue'
+import Badge from '../../components/ui/Badge.vue'
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
 
 import {
   Wallet,
@@ -142,63 +159,63 @@ import {
   Instagram,
   MessageCircle,
   Heart,
-  UserPlus
-} from "lucide-vue-next";
+  UserPlus,
+} from 'lucide-vue-next'
 
 // import ApexCharts from "vue3-apexcharts";
 
 const chartOptions = {
   chart: { toolbar: { show: false } },
   xaxis: {
-    categories: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
   },
-  colors: ["#8b5cf6"],
-  plotOptions: { bar: { borderRadius: 4 } }
-};
+  colors: ['#8b5cf6'],
+  plotOptions: { bar: { borderRadius: 4 } },
+}
 
 const chartSeries = [
   {
-    name: "Tasks",
-    data: [12, 19, 15, 25, 22, 18, 16]
-  }
-];
+    name: 'Tasks',
+    data: [12, 19, 15, 25, 22, 18, 16],
+  },
+]
 
 const recentTasks = [
   {
     id: 1,
-    campaign: "TechStartup Growth",
-    taskType: "Follow",
-    platform: "Instagram",
-    reward: "$2.50",
-    status: "completed",
-    icon: UserPlus
+    campaign: 'TechStartup Growth',
+    taskType: 'Follow',
+    platform: 'Instagram',
+    reward: '$2.50',
+    status: 'completed',
+    icon: UserPlus,
   },
   {
     id: 2,
-    campaign: "Fashion Brand Boost",
-    taskType: "Like",
-    platform: "Instagram",
-    reward: "$1.25",
-    status: "pending",
-    icon: Heart
+    campaign: 'Fashion Brand Boost',
+    taskType: 'Like',
+    platform: 'Instagram',
+    reward: '$1.25',
+    status: 'pending',
+    icon: Heart,
   },
   {
     id: 3,
-    campaign: "Food Blog Engagement",
-    taskType: "Comment",
-    platform: "Instagram",
-    reward: "$3.00",
-    status: "in-review",
-    icon: MessageCircle
+    campaign: 'Food Blog Engagement',
+    taskType: 'Comment',
+    platform: 'Instagram',
+    reward: '$3.00',
+    status: 'in-review',
+    icon: MessageCircle,
   },
   {
     id: 4,
-    campaign: "Fitness Challenge",
-    taskType: "Follow",
-    platform: "TikTok",
-    reward: "$2.00",
-    status: "completed",
-    icon: UserPlus
-  }
-];
+    campaign: 'Fitness Challenge',
+    taskType: 'Follow',
+    platform: 'TikTok',
+    reward: '$2.00',
+    status: 'completed',
+    icon: UserPlus,
+  },
+]
 </script>

@@ -22,7 +22,7 @@
         <span class="material-icons mr-2">account_balance_wallet</span>
         <span class="font-medium">Wallet Balance</span>
       </div>
-      <div class="text-2xl md:text-3xl font-bold mb-2">$2,847.50</div>
+      <div class="text-2xl md:text-3xl font-bold mb-2">${{ user?.wallet_balance || '0.00' }}</div>
       <div class="text-white/80">Available for campaigns</div>
     </div>
 
@@ -129,19 +129,17 @@
                   <span class="ml-2 text-gray-900 font-medium">${{ campaign.budget }}</span>
                 </div>
                 <div class="progress ml-5">
-                   <div>
-                  <span class="text-gray-600">Progress</span>
-                  <span class="ml-2 text-gray-900 font-medium">{{ campaign.completion }}%</span>
-                </div> 
-                <div class="w-[100px] bg-gray-100 rounded-full h-1.5 mt-2">
-                  <div
-                    class="bg-black h-1.5 rounded-full"
-                    :style="{ width: campaign.completion + '%' }"
-                  ></div>
+                  <div>
+                    <span class="text-gray-600">Progress</span>
+                    <span class="ml-2 text-gray-900 font-medium">{{ campaign.completion }}%</span>
+                  </div>
+                  <div class="w-[100px] bg-gray-100 rounded-full h-1.5 mt-2">
+                    <div
+                      class="bg-black h-1.5 rounded-full"
+                      :style="{ width: campaign.completion + '%' }"
+                    ></div>
+                  </div>
                 </div>
-                </div>
-               
-               
               </div>
             </div>
           </div>
@@ -152,6 +150,8 @@
 </template>
 
 <script>
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import CampaignChart from '@/components/CreatorsDashboard/CampaignChart.vue'
 
 export default {
@@ -159,9 +159,13 @@ export default {
   components: {
     CampaignChart,
   },
+  setup() {
+    const authStore = useAuthStore()
+    const user = computed(() => authStore.user)
+    return { user }
+  },
   data() {
     return {
-      walletBalance: 2847.5,
       chartData: [
         { month: 'Jan', value: 400 },
         { month: 'Feb', value: 700 },

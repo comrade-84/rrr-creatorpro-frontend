@@ -23,7 +23,7 @@
         </button>
       </div>
       <div>
-        <div class="text-2xl font-bold">$247.50</div>
+        <div class="text-2xl font-bold">${{ user?.wallet_balance || '0.00' }}</div>
         <div class="text-sm text-white/80 mt-1">Available for withdrawal</div>
       </div>
     </div>
@@ -139,12 +139,17 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import Card from '../../components/ui/Card.vue'
 import CardHeader from '../../components/ui/CardHeader.vue'
 import CardContent from '../../components/ui/CardContent.vue'
 import CardTitle from '../../components/ui/CardTitle.vue'
 import Button from '../../components/ui/Button.vue'
 import Badge from '../../components/ui/Badge.vue'
+
+const authStore = useAuthStore()
+const user = computed(() => authStore.user)
 
 import {
   Wallet,

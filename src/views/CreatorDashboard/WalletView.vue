@@ -13,7 +13,9 @@
           <span class="material-icons text-white mr-2">account_balance_wallet</span>
           <span class="text-white font-medium">Current Balance</span>
         </div>
-        <div class="text-3xl md:text-4xl font-bold text-white">$2,847.5</div>
+        <div class="text-3xl md:text-4xl font-bold text-white">
+          ${{ user?.wallet_balance || '0.00' }}
+        </div>
       </div>
 
       <!-- Action Buttons -->
@@ -24,7 +26,9 @@
           <span class="material-icons text-sm mr-2">add</span>
           Deposit via Paystack
         </button>
-        <button class="w-full sm:w-auto px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 rounded-lg text-center">
+        <button
+          class="w-full sm:w-auto px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 rounded-lg text-center"
+        >
           Withdraw
         </button>
       </div>
@@ -58,7 +62,9 @@
           <h3 class="font-medium text-gray-800">Available</h3>
           <span class="material-icons text-blue-500">account_balance</span>
         </div>
-        <div class="text-3xl font-bold text-blue-500 mb-1">$2,847.5</div>
+        <div class="text-3xl font-bold text-blue-500 mb-1">
+          ${{ user?.wallet_balance || '0.00' }}
+        </div>
         <div class="text-sm text-gray-500">For new campaigns</div>
       </div>
     </div>
@@ -151,6 +157,8 @@
 </template>
 
 <script>
+import { computed } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import TransactionDetailsModal from '@/components/CreatorsDashboard/TransactionDetailsModal.vue'
 
 export default {
@@ -158,11 +166,15 @@ export default {
   components: {
     TransactionDetailsModal,
   },
+  setup() {
+    const authStore = useAuthStore()
+    const user = computed(() => authStore.user)
+    return { user }
+  },
   data() {
     return {
       showModal: false,
       selectedTransaction: null,
-      balance: 2847.5,
       transactions: [
         {
           id: 1,

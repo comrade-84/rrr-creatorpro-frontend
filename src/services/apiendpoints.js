@@ -27,6 +27,16 @@ export const auth = {
 
     // Dashboard access
     adminDashboard: () => api.get('/admin-dashboard'),
+
+    // Campaign management
+    createCampaign: (data) => api.post('/creator/campaigns', data),
+    getCampaigns: (page = 1) => api.get(`/creator/campaigns?page=${page}`),
+    getCampaign: (id) => api.get(`/creator/campaigns/${id}`),
+    updateCampaign: (id, data) => api.put(`/creator/campaigns/${id}`, data),
+    deleteCampaign: (id) => api.delete(`/creator/campaigns/${id}`),
+
+    // Platform prices
+    getPlatformPrices: () => api.get('/platform-prices'),
 };
 
 export default auth;
