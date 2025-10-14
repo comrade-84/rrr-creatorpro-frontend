@@ -23,8 +23,8 @@
           <span class="material-icons text-purple-600">trending_up</span>
         </div>
         <div class="space-y-1">
-          <p class="text-2xl font-bold">32</p>
-          <p class="text-sm text-green-500">+15% from last month</p>
+          <p class="text-2xl font-bold">{{ loading ? '...' : (analyticsData?.overview?.total_campaigns?.value || 0) }}</p>
+          <p class="text-sm text-green-500">{{ analyticsData?.overview?.total_campaigns?.growth || 0 }}% from last month</p>
         </div>
       </div>
 
@@ -35,8 +35,8 @@
           <span class="material-icons text-purple-600">group</span>
         </div>
         <div class="space-y-1">
-          <p class="text-2xl font-bold">12,400</p>
-          <p class="text-sm text-green-500">+25% from last month</p>
+          <p class="text-2xl font-bold">{{ loading ? '...' : (analyticsData?.overview?.new_followers?.value || 0) }}</p>
+          <p class="text-sm text-green-500">{{ analyticsData?.overview?.new_followers?.growth || 0 }}% from last month</p>
         </div>
       </div>
 
@@ -47,8 +47,8 @@
           <span class="material-icons text-purple-600">favorite</span>
         </div>
         <div class="space-y-1">
-          <p class="text-2xl font-bold">43,500</p>
-          <p class="text-sm text-green-500">+32% from last month</p>
+          <p class="text-2xl font-bold">{{ loading ? '...' : (analyticsData?.overview?.total_engagement?.value || 0) }}</p>
+          <p class="text-sm text-green-500">{{ analyticsData?.overview?.total_engagement?.growth || 0 }}% from last month</p>
         </div>
       </div>
 
@@ -59,8 +59,8 @@
           <span class="material-icons text-purple-600">attach_money</span>
         </div>
         <div class="space-y-1">
-          <p class="text-2xl font-bold">340%</p>
-          <p class="text-sm text-green-500">+12% from last month</p>
+          <p class="text-2xl font-bold">{{ loading ? '...' : (analyticsData?.overview?.avg_roi?.value || 0) }}%</p>
+          <p class="text-sm text-green-500">{{ analyticsData?.overview?.avg_roi?.growth || 0 }}% from last month</p>
         </div>
       </div>
     </div>
@@ -120,7 +120,7 @@
                   </div>
                 </div>
               </td>
-              <td class="text-right py-4">${{ campaign.spent }}</td>
+              <td class="text-right py-4">{{ campaign.spent }}</td>
               <td class="text-right py-4">{{ campaign.gained }}</td>
               <td class="text-right py-4 text-green-500">{{ campaign.roi }}</td>
             </tr>
@@ -133,6 +133,7 @@
 
 <script>
 import { Chart, registerables } from 'chart.js'
+import { auth } from '@/services/apiendpoints'
 import instagramIcon from '@/assets/social-icons/instagram.png'
 import twitterIcon from '@/assets/social-icons/twitter.png'
 Chart.register(...registerables)
@@ -144,6 +145,9 @@ export default {
       performanceChart: null,
       engagementChart: null,
       platformChart: null,
+      analyticsData: null,
+      loading: true,
+      error: null,
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
       chartData: {
         followers: [12000, 9000, 6000, 8000, 11000, 12000],
@@ -179,12 +183,75 @@ export default {
       ],
     }
   },
-  mounted() {
+  async mounted() {
+    await this.fetchAnalytics()
     this.initPerformanceChart()
     this.initEngagementChart()
     this.initPlatformChart()
   },
   methods: {
+    async fetchAnalytics() {
+      try {
+        this.loading = true
+        this.error = null
+        const response = await auth.getAnalytics()
+        this.analyticsData = response.data
+        this.updateDataFromAnalytics()
+      } catch (error) {
+        this.error = 'Failed to load analytics data'
+        console.error('Error fetching analytics:', error)
+      } finally {
+        this.loading = false
+      }
+    },
+    updateDataFromAnalytics() {
+      if (!this.analyticsData) return
+
+      // Update overview stats
+      if (this.analyticsData.overview) {
+        // This will be used in template bindings
+      }
+
+      // Update performance over time chart
+      if (this.analyticsData.performance_over_time) {
+        this.months = this.analyticsData.performance_over_time.map(item => item.month)
+        this.chartData.followers = this.analyticsData.performance_over_time.map(item => item.new_followers)
+        this.chartData.engagement = this.analyticsData.performance_over_time.map(item => item.engagement)
+        this.chartData.roi = this.analyticsData.performance_over_time.map(item => item.roi)
+      }
+
+      // Update engagement breakdown
+      if (this.analyticsData.engagement_breakdown) {
+        this.engagementData.labels = Object.keys(this.analyticsData.engagement_breakdown).map(key => this.analyticsData.engagement_breakdown[key].label)
+        this.engagementData.data = Object.values(this.analyticsData.engagement_breakdown).map(item => item.value)
+      }
+
+      // Update platform performance
+      if (this.analyticsData.platform_performance) {
+        this.platformData.labels = this.analyticsData.platform_performance.map(item => item.platform_name)
+        this.platformData.data = this.analyticsData.platform_performance.map(item => item.total_engagement)
+      }
+
+      // Update top campaigns
+      if (this.analyticsData.top_campaigns) {
+        this.topCampaigns = this.analyticsData.top_campaigns.map(campaign => ({
+          name: campaign.campaign,
+          platform: campaign.platform,
+          icon: this.getPlatformIcon(campaign.platform),
+          spent: campaign.spent,
+          gained: campaign.gained,
+          roi: campaign.roi,
+        }))
+      }
+    },
+    getPlatformIcon(platform) {
+      const icons = {
+        instagram: instagramIcon,
+        twitter: twitterIcon,
+        // Add more platforms as needed
+      }
+      return icons[platform] || instagramIcon // Default to instagram icon
+    },
     initPerformanceChart() {
       const ctx = this.$refs.performanceChart.getContext('2d')
 

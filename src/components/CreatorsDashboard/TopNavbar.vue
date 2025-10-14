@@ -1,5 +1,6 @@
 <template>
   <nav class="fixed top-0 right-0 left-[240px] bg-white border-b border-gray-200 z-30">
+    <Toaster position="top-right" richColors />
     <div class="px-4 h-16 flex items-center justify-between">
       <!-- Left side with search -->
       <div class="flex-1 max-w-xl">
@@ -30,7 +31,7 @@
             class="flex items-center space-x-3 hover:bg-gray-100 rounded-lg p-2"
           >
             <div v-if="user?.avatar" class="w-8 h-8 rounded-full overflow-hidden">
-              <img :src="user.avatar" :alt="user?.name" class="w-full h-full object-cover" />
+              <img :src="`${user.avatar}`" :alt="user?.name" class="w-full h-full object-cover" />
             </div>
             <div v-else class="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center">
               <span class="text-sm font-medium text-violet-700">{{ userInitials }}</span>
@@ -65,10 +66,15 @@
 
 <script>
 import { useAuthStore } from '@/stores/auth'
+import { computed, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-
+import { toast, Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 export default {
   name: 'TopNavbar',
+  components: {
+    Toaster,
+  },
   setup() {
     const authStore = useAuthStore()
     const { user } = storeToRefs(authStore)
@@ -98,8 +104,10 @@ export default {
       try {
         this.isProfileMenuOpen = false
         await this.authStore.logout()
+        toast.success('Logged out successfully')
       } catch (error) {
         console.error('Logout failed:', error)
+        toast.error('Failed to logout')
       }
     },
   },

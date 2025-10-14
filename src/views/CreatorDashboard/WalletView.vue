@@ -14,19 +14,21 @@
           <span class="text-white font-medium">Current Balance</span>
         </div>
         <div class="text-3xl md:text-4xl font-bold text-white">
-          ${{ user?.wallet_balance || '0.00' }}
+          ₦{{ walletStats.current_balance || '0.00' }}
         </div>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
         <button
+          @click="openDepositModal"
           class="w-full sm:w-auto px-4 py-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white rounded-lg flex items-center justify-center"
         >
           <span class="material-icons text-sm mr-2">add</span>
           Deposit via Paystack
         </button>
         <button
+          @click="openWithdrawModal"
           class="w-full sm:w-auto px-4 py-2 bg-white hover:bg-gray-50 text-gray-800 rounded-lg text-center"
         >
           Withdraw
@@ -42,7 +44,7 @@
           <h3 class="font-medium text-gray-800">Total Deposits</h3>
           <span class="material-icons text-green-500">arrow_upward</span>
         </div>
-        <div class="text-3xl font-bold text-green-500 mb-1">$800</div>
+        <div class="text-3xl font-bold text-green-500 mb-1">₦{{ walletStats.total_deposits }}</div>
         <div class="text-sm text-gray-500">All time</div>
       </div>
 
@@ -52,7 +54,7 @@
           <h3 class="font-medium text-gray-800">Total Spent</h3>
           <span class="material-icons text-red-500">arrow_downward</span>
         </div>
-        <div class="text-3xl font-bold text-red-500 mb-1">$345</div>
+        <div class="text-3xl font-bold text-red-500 mb-1">₦{{ walletStats.total_spent }}</div>
         <div class="text-sm text-gray-500">On campaigns</div>
       </div>
 
@@ -62,9 +64,7 @@
           <h3 class="font-medium text-gray-800">Available</h3>
           <span class="material-icons text-blue-500">account_balance</span>
         </div>
-        <div class="text-3xl font-bold text-blue-500 mb-1">
-          ${{ user?.wallet_balance || '0.00' }}
-        </div>
+        <div class="text-3xl font-bold text-blue-500 mb-1">₦{{ walletStats.current_balance }}</div>
         <div class="text-sm text-gray-500">For new campaigns</div>
       </div>
     </div>
@@ -74,7 +74,28 @@
       <div class="p-4 md:p-6 border-b border-gray-200">
         <h3 class="font-medium text-gray-800">Transaction History</h3>
       </div>
-      <div class="divide-y divide-gray-100">
+
+      <!-- Loading State -->
+      <div v-if="isLoadingTransactions" class="p-4">
+        <div class="animate-pulse space-y-4">
+          <div v-for="n in 5" :key="n" class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+              <div class="w-8 h-8 bg-gray-200 rounded-full"></div>
+              <div>
+                <div class="h-4 bg-gray-200 rounded w-48"></div>
+                <div class="h-3 bg-gray-200 rounded w-24 mt-2"></div>
+              </div>
+            </div>
+            <div class="flex items-center space-x-4">
+              <div class="h-4 bg-gray-200 rounded w-20"></div>
+              <div class="h-6 bg-gray-200 rounded w-16"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions List -->
+      <div v-else class="divide-y divide-gray-100">
         <div
           v-for="transaction in transactions"
           :key="transaction.id"
@@ -85,64 +106,88 @@
             <div
               class="w-8 h-8 rounded-full flex items-center justify-center"
               :class="{
-                'bg-green-100': transaction.type === 'deposit',
-                'bg-red-100': transaction.type === 'campaign',
-                'bg-gray-100': transaction.type === 'withdrawal',
+                'bg-green-100': transaction.type === 'credit',
+                'bg-red-100': transaction.type === 'debit',
               }"
             >
-              <template v-if="transaction.type === 'deposit'">
-                <span class="material-icons text-green-600 text-xl">add</span>
-              </template>
-              <template v-else-if="transaction.type === 'withdrawal'">
-                <span class="material-icons text-gray-600 text-xl">arrow_forward</span>
-              </template>
-              <template v-else>
-                <img
-                  v-if="transaction.platform === 'Instagram'"
-                  src="@/assets/images/instagram.svg"
-                  alt="Instagram"
-                  class="w-5 h-5"
-                />
-                <img
-                  v-else-if="transaction.platform === 'Twitter'"
-                  src="@/assets/images/twitter.svg"
-                  alt="Twitter"
-                  class="w-5 h-5"
-                />
-                <img
-                  v-else-if="transaction.platform === 'YouTube'"
-                  src="@/assets/images/youtube.svg"
-                  alt="YouTube"
-                  class="w-5 h-5"
-                />
-                <span v-else class="material-icons text-red-600 text-xl">campaign</span>
-              </template>
+              <span
+                class="material-icons text-xl"
+                :class="{
+                  'text-green-600': transaction.type === 'credit',
+                  'text-red-600': transaction.type === 'debit',
+                }"
+              >
+                {{ transaction.type === 'credit' ? 'add' : 'remove' }}
+              </span>
             </div>
             <div>
               <h4 class="font-medium text-gray-800">
-                {{ transaction.title || transaction.description }}
+                {{
+                  transaction.description ||
+                  (transaction.type === 'credit' ? 'Wallet Funding' : 'Campaign Payment')
+                }}
               </h4>
-              <p class="text-sm text-gray-500">{{ transaction.date }}</p>
+              <p class="text-sm text-gray-500">{{ formatDate(transaction.created_at) }}</p>
             </div>
           </div>
           <div class="flex items-center space-x-4">
             <span
               class="font-medium"
               :class="{
-                'text-green-500': transaction.amount > 0,
-                'text-red-500': transaction.amount < 0,
+                'text-green-500': transaction.type === 'credit',
+                'text-red-500': transaction.type === 'debit',
               }"
-              >{{ transaction.amount > 0 ? '+' : '' }}${{ Math.abs(transaction.amount) }}</span
             >
+              {{ transaction.type === 'credit' ? '+' : '-' }}₦{{ transaction.amount }}
+            </span>
             <span
               class="px-2 py-1 text-xs rounded-full"
               :class="{
                 'bg-green-100 text-green-700': transaction.status === 'completed',
                 'bg-yellow-100 text-yellow-700': transaction.status === 'pending',
               }"
-              >{{ transaction.status }}</span
             >
+              {{ transaction.status }}
+            </span>
           </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div
+        v-if="!isLoadingTransactions && transactions.length > 0"
+        class="p-4 border-t border-gray-100"
+      >
+        <div class="flex justify-center items-center space-x-2">
+          <button
+            @click="changePage(transactionPagination.currentPage - 1)"
+            :disabled="transactionPagination.currentPage === 1"
+            class="px-3 py-2 rounded-lg border text-sm"
+            :class="
+              transactionPagination.currentPage === 1
+                ? 'bg-gray-100 text-gray-400'
+                : 'hover:bg-gray-50'
+            "
+          >
+            Previous
+          </button>
+
+          <span class="text-sm text-gray-600">
+            Page {{ transactionPagination.currentPage }} of {{ transactionPagination.lastPage }}
+          </span>
+
+          <button
+            @click="changePage(transactionPagination.currentPage + 1)"
+            :disabled="transactionPagination.currentPage === transactionPagination.lastPage"
+            class="px-3 py-2 rounded-lg border text-sm"
+            :class="
+              transactionPagination.currentPage === transactionPagination.lastPage
+                ? 'bg-gray-100 text-gray-400'
+                : 'hover:bg-gray-50'
+            "
+          >
+            Next
+          </button>
         </div>
       </div>
     </div>
@@ -154,17 +199,37 @@
     :transaction="selectedTransaction"
     @close="closeModal"
   />
+
+  <Toaster position="top-right" :richColors="true" />
+
+  <!-- Deposit Modal -->
+  <DepositModal :show="showDepositModal" @close="closeDepositModal" />
+
+  <!-- Withdraw Modal -->
+  <WithdrawModal
+    :show="showWithdrawModal"
+    @close="closeWithdrawModal"
+    @withdrawal-success="handleWithdrawalSuccess"
+  />
 </template>
 
 <script>
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import 'vue-sonner/style.css'
+import { toast, Toaster } from 'vue-sonner'
 import TransactionDetailsModal from '@/components/CreatorsDashboard/TransactionDetailsModal.vue'
+import DepositModal from '@/components/CreatorsDashboard/DepositModal.vue'
+import WithdrawModal from '@/components/CreatorsDashboard/WithdrawModal.vue'
+import auth from '@/services/apiendpoints'
 
 export default {
   name: 'WalletView',
   components: {
     TransactionDetailsModal,
+    DepositModal,
+    WithdrawModal,
+    Toaster,
   },
   setup() {
     const authStore = useAuthStore()
@@ -174,90 +239,21 @@ export default {
   data() {
     return {
       showModal: false,
+      showDepositModal: false,
+      showWithdrawModal: false,
       selectedTransaction: null,
-      transactions: [
-        {
-          id: 1,
-          date: '2024-12-15',
-          time: '14:30:22',
-          type: 'deposit',
-          amount: 500,
-          status: 'completed',
-          description: 'Paystack Deposit',
-          reference: 'PS_5f8c3a2b7d9e1',
-          paymentMethod: 'Credit Card (**** 4532)',
-          provider: 'Paystack',
-          fee: 7.5,
-          netAmount: 492.5,
-        },
-        {
-          id: 2,
-          date: '2024-12-14',
-          time: '09:15:45',
-          type: 'campaign',
-          amount: -150,
-          status: 'completed',
-          description: 'Instagram Growth Campaign',
-          reference: 'CAM_ig_2024_001',
-          campaignId: 'IG-2024-12-001',
-          targetReached: 95,
-          duration: '7 days',
-        },
-        {
-          id: 3,
-          date: '2024-12-13',
-          time: '16:42:18',
-          type: 'campaign',
-          amount: -75,
-          status: 'completed',
-          description: 'Twitter Engagement',
-          reference: 'CAM_tw_2024_002',
-          campaignId: 'TW-2024-12-002',
-          targetReached: 87,
-          duration: '5 days',
-        },
-        {
-          id: 4,
-          date: '2024-12-12',
-          time: '11:22:33',
-          type: 'deposit',
-          amount: 300,
-          status: 'completed',
-          description: 'Paystack Deposit',
-          reference: 'PS_3a9c2f5b8e1d4',
-          paymentMethod: 'Bank Transfer',
-          provider: 'Paystack',
-          fee: 4.5,
-          netAmount: 295.5,
-        },
-        {
-          id: 5,
-          date: '2024-12-11',
-          time: '13:55:07',
-          type: 'withdrawal',
-          amount: -200,
-          status: 'pending',
-          description: 'Bank Transfer',
-          reference: 'WD_acc_2024_001',
-          bankAccount: 'GTBank ****1234',
-          processingTime: '1-3 business days',
-          fee: 2.0,
-          netAmount: -202.0,
-        },
-        {
-          id: 6,
-          date: '2024-12-10',
-          time: '08:30:15',
-          type: 'campaign',
-          amount: -120,
-          status: 'completed',
-          description: 'YouTube Subscribers',
-          reference: 'CAM_yt_2024_003',
-          campaignId: 'YT-2024-12-003',
-          targetReached: 100,
-          duration: '10 days',
-        },
-      ],
+      walletStats: {
+        total_deposits: '0.00',
+        total_spent: '0.00',
+        current_balance: '0.00',
+      },
+      transactionPagination: {
+        currentPage: 1,
+        lastPage: 1,
+        total: 0,
+      },
+      transactions: [],
+      isLoadingTransactions: false,
     }
   },
   methods: {
@@ -269,6 +265,67 @@ export default {
       this.showModal = false
       this.selectedTransaction = null
     },
+    openDepositModal() {
+      this.showDepositModal = true
+    },
+    closeDepositModal() {
+      this.showDepositModal = false
+    },
+    openWithdrawModal() {
+      this.showWithdrawModal = true
+    },
+    closeWithdrawModal() {
+      this.showWithdrawModal = false
+    },
+    handleWithdrawalSuccess() {
+      this.fetchWalletStats()
+      this.fetchTransactions()
+    },
+    async fetchWalletStats() {
+      try {
+        const response = await auth.getWalletStats()
+        this.walletStats = response.data
+        toast.success('Wallet statistics fetched successfully')
+      } catch (error) {
+        console.error('Error fetching wallet stats:', error)
+        toast.error('Failed to load wallet statistics')
+      }
+    },
+    async fetchTransactions(page = 1) {
+      this.isLoadingTransactions = true
+      try {
+        const response = await auth.getTransactions(page)
+        this.transactions = response.data.data.data
+        this.transactionPagination = {
+          currentPage: response.data.data.current_page,
+          lastPage: response.data.data.last_page,
+          total: response.data.data.total,
+        }
+      } catch (error) {
+        console.error('Error fetching transactions:', error)
+        toast.error('Failed to load transactions')
+      } finally {
+        this.isLoadingTransactions = false
+      }
+    },
+    async changePage(page) {
+      if (page >= 1 && page <= this.transactionPagination.lastPage) {
+        await this.fetchTransactions(page)
+      }
+    },
+    formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    },
+  },
+  created() {
+    this.fetchWalletStats()
+    this.fetchTransactions()
   },
 }
 </script>

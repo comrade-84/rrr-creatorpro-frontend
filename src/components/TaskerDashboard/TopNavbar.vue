@@ -1,5 +1,6 @@
 <template>
   <div class="h-16 bg-white border-b px-4 sm:px-6 flex items-center justify-between">
+    <Toaster position="top-right" richColors />
     <!-- Hamburger Menu Button -->
     <button class="lg:hidden p-2 -ml-2 text-gray-500 hover:text-gray-700" @click="toggleSidebar">
       <Menu class="w-6 h-6" />
@@ -64,6 +65,8 @@
 import { Search, Bell, Menu } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { storeToRefs } from 'pinia'
+import { toast, Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 
 export default {
   name: 'TopNavbar',
@@ -71,6 +74,7 @@ export default {
     Search,
     Bell,
     Menu,
+    Toaster,
   },
   setup() {
     const authStore = useAuthStore()
@@ -104,8 +108,10 @@ export default {
       try {
         this.isProfileMenuOpen = false
         await this.authStore.logout()
+        toast.success('Logged out successfully')
       } catch (error) {
         console.error('Logout failed:', error)
+        toast.error('Failed to logout')
       }
     },
   },

@@ -154,15 +154,21 @@
         </div>
       </div>
     </div>
+    <Toaster position="top-right" richColors />
   </div>
 </template>
 
 <script>
 import { useAuthStore } from '@/stores/auth'
 import { ref } from 'vue'
+import { toast, Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 
 export default {
   name: 'LoginPage',
+  components: {
+    Toaster,
+  },
   setup() {
     const authStore = useAuthStore()
     const email = ref('')
@@ -181,6 +187,7 @@ export default {
         })
 
         // Navigation will be handled by the store based on user role
+        toast.success('Login successful!')
       } catch (err) {
         error.value = err.message || 'Login failed. Please try again.'
       } finally {

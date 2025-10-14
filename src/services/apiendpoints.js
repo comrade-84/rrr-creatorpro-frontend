@@ -18,7 +18,11 @@ export const auth = {
     checkEmailVerification: (email) => api.post('/check-emailverification', { email }),
 
     // Profile management
-    updateProfile: (data) => api.put('/update-profile', data),
+    updateProfile: (data) => api.post('/update-profile', data, {
+        headers: {
+            'Content-Type': data instanceof FormData ? 'multipart/form-data' : 'application/json',
+        }
+    }),
     getCurrentUser: () => api.get('/user'),
 
     // Social authentication
@@ -37,6 +41,18 @@ export const auth = {
 
     // Platform prices
     getPlatformPrices: () => api.get('/platform-prices'),
+
+    // Payment
+    initializePayment: (data) => api.post('/paystack/initialize', data),
+    verifyPayment: (reference) => api.get(`/paystack/verify/${reference}`),
+
+    // Wallet
+    getWalletStats: () => api.get('/wallet/stats'),
+    getTransactions: (page = 1) => api.get(`/transactions?page=${page}`),
+    requestWithdrawal: (data) => api.post('/withdraw', data),
+
+    // Analytics
+    getAnalytics: () => api.get('/creator/analytics'),
 };
 
 export default auth;

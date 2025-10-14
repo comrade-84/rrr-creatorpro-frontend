@@ -160,6 +160,7 @@
         </div>
       </div>
     </div>
+    <Toaster position="top-right" richColors />
   </div>
 </template>
 
@@ -168,8 +169,13 @@ import { useAuthStore } from '@/stores/auth'
 import auth from '@/services/apiendpoints'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { toast, Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 
 export default {
+  components: {
+    Toaster,
+  },
   name: 'SignUpPage',
   setup() {
     const router = useRouter()
@@ -237,6 +243,8 @@ export default {
           name: 'EmailVerification',
           params: { email: this.formData.email },
         })
+        // Show success toast
+        toast.success('Registration successful! Please verify your email.')
       } catch (err) {
         console.error('Registration error:', err)
         this.error = err.response?.data?.message || 'Registration failed. Please try again.'

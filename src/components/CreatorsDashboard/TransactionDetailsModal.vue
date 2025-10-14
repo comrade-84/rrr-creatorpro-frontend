@@ -29,15 +29,15 @@
               <div
                 class="w-10 h-10 rounded-full flex items-center justify-center"
                 :class="{
-                  'bg-green-100': transaction.type === 'deposit',
+                  'bg-green-100': transaction.type === 'credit',
                   'bg-red-100': transaction.type === 'campaign',
-                  'bg-gray-100': transaction.type === 'withdrawal',
+                  'bg-gray-100': transaction.type === 'debit',
                 }"
               >
-                <template v-if="transaction.type === 'deposit'">
+                <template v-if="transaction.type === 'credit'">
                   <span class="material-icons text-green-600 text-xl">add</span>
                 </template>
-                <template v-else-if="transaction.type === 'withdrawal'">
+                <template v-else-if="transaction.type === 'debit'">
                   <span class="material-icons text-gray-600 text-xl">arrow_forward</span>
                 </template>
                 <template v-else>
@@ -54,6 +54,7 @@
               <h4 class="font-medium text-gray-900">
                 {{ transaction.title || transaction.description }}
               </h4>
+
               <span
                 class="text-2xl font-bold"
                 :class="{
@@ -79,14 +80,17 @@
           <div class="space-y-4">
             <div class="flex justify-between">
               <span class="text-gray-500">Date & Time</span>
-              <span class="text-gray-900"
-                >{{ transaction.date }} at {{ transaction.time || '09:15:45' }}</span
-              >
+              <span class="text-gray-900">{{ formatDateTime(transaction.created_at) }}</span>
             </div>
 
             <div v-if="transaction.reference" class="flex justify-between">
               <span class="text-gray-500">Reference #</span>
               <span class="text-gray-900">{{ transaction.reference }}</span>
+            </div>
+
+            <div v-if="transaction.description" class="flex justify-between">
+              <span class="text-gray-500">Description</span>
+              <span class="text-gray-900">{{ transaction.description }}</span>
             </div>
 
             <div v-if="transaction.campaignId" class="flex justify-between">
@@ -145,6 +149,18 @@ export default {
         .catch((err) => {
           console.error('Failed to copy text: ', err)
         })
+    },
+    formatDateTime(dateString) {
+      if (!dateString) return 'N/A'
+      const date = new Date(dateString)
+      return date.toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      })
     },
   },
 }

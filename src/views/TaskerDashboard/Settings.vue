@@ -69,16 +69,17 @@
       <div class="flex justify-end mt-6">
         <button
           @click="saveChanges"
-          :disabled="!canSaveChanges"
+          :disabled="!canSaveChanges || loading"
           class="px-4 py-2 rounded-lg flex items-center gap-2"
           :class="
-            canSaveChanges
+            canSaveChanges && !loading
               ? 'bg-purple-600 text-white cursor-pointer'
               : 'bg-gray-300 text-gray-500 cursor-not-allowed'
           "
         >
-          <span class="material-icons text-sm">save</span>
-          Save Changes
+          <span v-if="loading" class="material-icons text-sm animate-spin">sync</span>
+          <span v-else class="material-icons text-sm">save</span>
+          <span>{{ loading ? 'Saving...' : 'Save Changes' }}</span>
         </button>
       </div>
     </div>
@@ -307,12 +308,15 @@
 </template>
 
 <script>
+import { useAuthStore } from '@/stores/auth'
+import auth from '@/services/apiendpoints'
+
 export default {
   name: 'Settings',
   data() {
     return {
-      fullName: 'John Doe',
-      email: 'john.doe@email.com',
+      fullName: '',
+      email: '',
       currentPassword: '',
       newPassword: '',
       confirmPassword: '',
@@ -329,6 +333,8 @@ export default {
         marketingEmails: false,
         smsNotifications: false,
       },
+      loading: false,
+      passwordLoading: false,
     }
   },
   computed: {
@@ -361,43 +367,122 @@ export default {
       return passwordRegex.test(this.newPassword)
     },
   },
+  async mounted() {
+    this.initializeUserData()
+    await this.fetchCurrentUserData()
+  },
   methods: {
+    initializeUserData() {
+      const authStore = useAuthStore()
+      if (authStore.user) {
+        this.fullName = authStore.user.name || ''
+        this.email = authStore.user.email || ''
+      }
+    },
     handleImageUpload(event) {
       const file = event.target.files[0]
       if (!file) return
 
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
         this.imageError = 'Please upload only JPG or PNG images.'
+        toast.error('Please upload only JPG or PNG images.')
         return
       }
 
       if (file.size > 2 * 1024 * 1024) {
         this.imageError = 'Image size should not exceed 2MB.'
+        toast.error('Image size should not exceed 2MB.')
         return
       }
 
       this.imageError = null
+      this.newAvatarFile = file
       const reader = new FileReader()
       reader.onload = (e) => {
         this.profileImage = e.target.result
       }
       reader.readAsDataURL(file)
+      toast.success(
+        'Image ready to be uploaded. Click Save Changes to update your profile picture.',
+      )
     },
-    saveChanges() {
-      if (this.canSaveChanges) {
-        // Implement save changes logic here
-        console.log('Saving changes...')
+    async saveChanges() {
+      if (!this.canSaveChanges || this.loading) return
+
+      this.loading = true
+      try {
+        // Upload image if changed
+        let avatarUrl = this.profileImage
+        if (this.newAvatarFile) {
+          const formData = new FormData()
+          formData.append('avatar', this.newAvatarFile)
+          const uploadResponse = await auth.uploadAvatar(formData)
+          avatarUrl = uploadResponse.avatar_url
+        }
+
+        const response = await auth.updateProfile({
+          name: this.fullName,
+          email: this.email,
+          avatar: avatarUrl,
+        })
+
+        // Update the auth store with new user data
+        const authStore = useAuthStore()
+        authStore.user = {
+          ...authStore.user,
+          name: this.fullName,
+          email: this.email,
+          avatar: avatarUrl,
+        }
+
+        toast.success('Profile updated successfully!')
+      } catch (error) {
+        console.error('Profile update error:', error)
+        const message = error.response?.data?.message || 'Failed to update profile'
+        toast.error(message)
+      } finally {
+        this.loading = false
+        this.newAvatarFile = null
       }
     },
-    updatePassword() {
-      if (this.canUpdatePassword) {
-        // Implement password update logic here
-        console.log('Updating password...')
+    async updatePassword() {
+      if (!this.canUpdatePassword) return
+
+      this.passwordLoading = true
+      try {
+        await auth.changePassword({
+          current_password: this.currentPassword,
+          password: this.newPassword,
+          password_confirmation: this.confirmPassword,
+        })
+
+        // Clear password fields
+        this.currentPassword = ''
+        this.newPassword = ''
+        this.confirmPassword = ''
+
+        this.$toast.success('Password updated successfully!')
+      } catch (error) {
+        console.error('Password update error:', error)
+        const message = error.response?.data?.message || 'Failed to update password'
+        this.$toast.error(message)
+      } finally {
+        this.passwordLoading = false
       }
     },
     saveNotificationPreferences() {
       // Implement save notification preferences logic here
       console.log('Saving notification preferences...', this.notifications)
+    },
+    async fetchCurrentUserData() {
+      try {
+        const response = await auth.getCurrentUser()
+        if (response.avatar) {
+          this.profileImage = response.avatar
+        }
+      } catch (error) {
+        console.error('Failed to fetch user data:', error)
+      }
     },
     confirmDeleteAccount() {
       // Implement confirmation dialog and account deletion logic here
