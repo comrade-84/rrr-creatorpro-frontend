@@ -24,6 +24,7 @@
         T
       </div>
       <div>
+      <img src="/src/assets/logo.png" class="rounded-full w-20 h-20 object-cover" alt="Logo">
         <h2 class="font-semibold">TaskerPro</h2>
         <p class="text-xs text-gray-500">Social Growth</p>
       </div>

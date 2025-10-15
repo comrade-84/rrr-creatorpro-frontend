@@ -2,6 +2,7 @@
   <div class="w-[240px] h-screen bg-white border-r border-gray-200 flex flex-col">
     <!-- Logo -->
     <div class="p-4">
+      <img src="/src/assets/logo.png" class="rounded-full w-20 h-20 object-cover" alt="Logo">
       <h1 class="text-purple-600 text-xl font-bold">CreatorPro</h1>
     </div>
 

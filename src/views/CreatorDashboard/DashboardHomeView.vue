@@ -239,7 +239,7 @@
     </div>
   </div>
 
-  <Toaster />
+  <Toaster position="top-right" richColors/>
 </template>
 
 <script>
